@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administração | Alquimia 3zer0</title>
+<style>
+:root{--green:#245b35;--lime:#a5c957;--bg:#f3f7ed;--ink:#243326;--muted:#718071;--line:#dfe8d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#dcebd5;font-size:13px}
+main{width:min(950px,100%);margin:25px auto;padding:0 15px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #203b1710}
+h2{margin:0 0 16px;color:var(--green);font-size:19px}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+button{border:0;border-radius:10px;background:var(--green);color:white;padding:13px 18px;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6}
+.primary{width:100%;margin-top:18px}
+.secondary{background:#eaf1e4;color:var(--green)}
+.hidden{display:none!important}
+.message{padding:12px;border-radius:10px;background:#f0f5e9;color:var(--green);font-size:13px;margin-top:13px}
+.error{background:#fff0ed;color:#a23827}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.order{border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:12px}
+.order h3{margin:0 0 8px;color:var(--green);font-size:16px}
+.meta{font-size:13px;line-height:1.7;color:#566454;overflow-wrap:anywhere}
+.sms{white-space:pre-wrap;background:#f5f7f2;border-radius:9px;padding:12px;margin-top:10px;font-size:13px;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf3e7;color:var(--green);font-size:11px;font-weight:bold;margin:4px 4px 4px 0}
+.empty{color:var(--muted);font-size:14px;padding:18px 0}
+@media(max-width:520px){.panel{padding:17px}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alquimia 3zer0</h1>
+  <p>Área reservada de gestão e operações</p>
+</header>
+<main>
+  <section class="panel" id="loginPanel">
+    <h2>Iniciar sessão</h2>
+    <p class="meta">Entre com a sua conta autorizada pela administração.</p>
+    <form id="loginForm">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Palavra-passe</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" id="loginButton" type="submit">Entrar na administração</button>
+    </form>
+    <div id="loginMessage" aria-live="polite"></div>
+  </section>
+
+  <section class="hidden" id="dashboard">
+    <div class="panel">
+      <div class="topline">
+        <div>
+          <h2>Painel administrativo</h2>
+          <div class="meta" id="identity"></div>
+        </div>
+        <button class="secondary" id="logoutButton">Terminar sessão</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="topline">
+        <h2>Encomendas</h2>
+        <button class="secondary" id="refreshButton">Actualizar</button>
+      </div>
+      <div id="ordersMessage" class="meta"></div>
+      <div id="ordersList"></div>
+    </div>
+  </section>
+</main>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let token = sessionStorage.getItem("alquimia_admin_token") || "";
+
+  function message(id,text,isError){
+    const el=$(id);
+    el.textContent=text;
+    el.className=isError?"message error":"message";
+  }
+
+  function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+
+  async function api(path,options={}){
+    const response=await fetch(path,{
+      ...options,
+      headers:{
+        ...(options.headers||{}),
+        ...(token?{Authorization:"Bearer "+token}:{})
+      }
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"O pedido não foi concluído.");
+    return data;
+  }
+
+  async function loadOrders(){
+    $("ordersMessage").textContent="A carregar encomendas...";
+    $("ordersList").innerHTML="";
+    try{
+      const data=await api("/api/admin?action=orders");
+      const orders=data.orders||[];
+      $("ordersMessage").textContent=orders.length+" encomenda(s) encontrada(s).";
+      if(!orders.length){
+        $("ordersList").innerHTML='<div class="empty">Ainda não existem encomendas registadas.</div>';
+        return;
+      }
+      $("ordersList").innerHTML=orders.map(order=>{
+        const items=Array.isArray(order.items)?order.items:[];
+        const products=items.map(item=>
+          escapeHTML(item.name||item.title||item.product_name||"Produto")+
+          " × "+escapeHTML(item.quantity||1)
+        ).join("<br>");
+        return `
+          <article class="order">
+            <h3>${escapeHTML(order.order_code||"Encomenda")}</h3>
+            <div class="meta">
+              Cliente: ${escapeHTML(order.customer_name)}<br>
+              Contacto: ${escapeHTML(order.customer_phone)}<br>
+              Bairro: ${escapeHTML(order.customer_area)}<br>
+              Entrega/levantamento: ${escapeHTML(order.fulfilment)}<br>
+              Pagamento: ${escapeHTML(order.payment_method)}<br>
+              Número de pagamento: ${escapeHTML(order.payment_contact)}<br>
+              Produtos:<br>${products||"Sem detalhe de produtos"}<br>
+              Total: <strong>${escapeHTML(order.total)} MT</strong><br>
+              Data: ${escapeHTML(order.created_at)}
+            </div>
+            <div>
+              <span class="status">Pagamento: ${escapeHTML(order.payment_status)}</span>
+              <span class="status">Encomenda: ${escapeHTML(order.order_status)}</span>
+            </div>
+            <strong class="meta">Mensagem de confirmação enviada:</strong>
+            <div class="sms">${escapeHTML(order.payment_sms||"Sem mensagem registada.")}</div>
+          </article>`;
+      }).join("");
+    }catch(error){
+      $("ordersMessage").textContent=error.message;
+      if(error.message.includes("Sessão")||error.message.includes("autorização")){
+        logout();
+      }
+    }
+  }
+
+  function logout(){
+    token="";
+    sessionStorage.removeItem("alquimia_admin_token");
+    $("dashboard").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    $("password").value="";
+  }
+
+  async function openDashboard(){
+    try{
+      const data=await api("/api/admin?action=me");
+      $("identity").textContent=(data.user.email||"Conta autorizada")+" · Perfil: "+data.role;
+      $("loginPanel").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      await loadOrders();
+    }catch(error){
+      logout();
+      message("loginMessage",error.message,true);
+    }
+  }
+
+  $("loginForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=$("loginButton");
+    button.disabled=true;
+    button.textContent="A validar...";
+    $("loginMessage").textContent="";
+    try{
+      const response=await fetch("/api/admin-login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          email:$("email").value.trim(),
+          password:$("password").value
+        })
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!data.access_token) throw new Error(data.error||"Não foi possível iniciar sessão.");
+      token=data.access_token;
+      sessionStorage.setItem("alquimia_admin_token",token);
+      $("password").value="";
+      await openDashboard();
+    }catch(error){
+      message("loginMessage",error.message,true);
+    }finally{
+      button.disabled=false;
+      button.textContent="Entrar na administração";
+    }
+  });
+
+  $("logoutButton").addEventListener("click",logout);
+  $("refreshButton").addEventListener("click",loadOrders);
+
+  if(token) openDashboard();
+})();
+</script>
+</body>
+</html>
