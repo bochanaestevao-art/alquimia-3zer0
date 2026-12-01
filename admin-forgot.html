@@ -56,12 +56,17 @@ form.addEventListener("submit", async function(event) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Não foi possível enviar o pedido.");
+      const err = new Error(data.error || "Não foi possível enviar o pedido.");
+      err.status = data.status;
+      err.detail = data.detail;
+      throw err;
     }
 
     message.textContent = data.message;
   } catch (error) {
     message.textContent = error.message || "Erro de comunicação. Tente novamente.";
+    if (error.status) message.textContent += " (HTTP " + error.status + ")";
+    if (error.detail) message.textContent += " — " + error.detail;
   } finally {
     button.disabled = false;
     button.textContent = "Enviar e-mail de recuperação";
