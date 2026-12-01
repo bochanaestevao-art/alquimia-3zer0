@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Recuperar acesso | Alquimia 3zer0</title>
+<style>
+:root{--green:#245b35;--bg:#f3f7ed;--line:#dfe8d8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:var(--bg);font-family:Arial,sans-serif;color:#263528}
+.panel{width:min(440px,100%);background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 35px #203b1710}
+h1{font-size:23px;color:var(--green);margin:0 0 9px}
+p{font-size:14px;line-height:1.6;color:#687668}
+label{display:block;font-size:13px;font-weight:bold;margin:17px 0 7px}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:10px;background:var(--green);color:white;font-size:14px;font-weight:bold}
+button:disabled{opacity:.6}
+.message{padding:12px;margin-top:15px;border-radius:10px;background:#edf4e7;color:var(--green);font-size:13px;line-height:1.5}
+.error{background:#fff0ed;color:#a23827}
+a{color:var(--green);font-weight:bold}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>Nova palavra-passe</h1>
+  <p>Defina uma nova palavra-passe para a sua conta administrativa Alquimia 3zer0.</p>
+
+  <form id="recoveryForm" class="hidden">
+    <label for="password">Nova palavra-passe</label>
+    <input id="password" type="password" minlength="8" maxlength="128"
+      autocomplete="new-password" required>
+    <label for="confirm">Confirmar palavra-passe</label>
+    <input id="confirm" type="password" minlength="8" maxlength="128"
+      autocomplete="new-password" required>
+    <button id="saveButton" type="submit">Guardar nova palavra-passe</button>
+  </form>
+
+  <div id="message" class="message" role="status" aria-live="polite">
+    A verificar o link de recuperação...
+  </div>
+  <p id="loginLink" class="hidden">
+    <a href="/admin.html">Ir para a Administração</a>
+  </p>
+</main>
+
+<script>
+(function(){
+  const form=document.getElementById("recoveryForm");
+  const message=document.getElementById("message");
+  const button=document.getElementById("saveButton");
+  const loginLink=document.getElementById("loginLink");
+
+  const params=new URLSearchParams(location.hash.slice(1));
+  const token=params.get("access_token");
+  const type=params.get("type");
+
+  // Retirar imediatamente os tokens do endereço visível.
+  history.replaceState(null,"",location.pathname+location.search);
+
+  function show(text,error){
+    message.textContent=text;
+    message.className=error?"message error":"message";
+  }
+
+  if(!token||type!=="recovery"){
+    show("Link de recuperação inválido. Solicite um novo e-mail de recuperação.",true);
+    return;
+  }
+
+  form.classList.remove("hidden");
+  show("Link reconhecido. Escolha uma nova palavra-passe.",false);
+
+  form.addEventListener("submit",async function(event){
+    event.preventDefault();
+
+    const password=document.getElementById("password").value;
+    const confirm=document.getElementById("confirm").value;
+
+    if(password.length<8||password.length>128){
+      show("A palavra-passe deve ter entre 8 e 128 caracteres.",true);
+      return;
+    }
+
+    if(password!==confirm){
+      show("As duas palavras-passe não coincidem.",true);
+      return;
+    }
+
+    button.disabled=true;
+    button.textContent="A guardar...";
+
+    try{
+      const response=await fetch("/api/admin-recovery",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({access_token:token,password})
+      });
+
+      const data=await response.json().catch(()=>({}));
+
+      if(!response.ok||!data.success){
+        throw new Error(data.error||"Não foi possível actualizar a palavra-passe.");
+      }
+
+      form.classList.add("hidden");
+      show("Palavra-passe actualizada com sucesso. Já pode entrar na Administração.",false);
+      loginLink.classList.remove("hidden");
+    }catch(error){
+      show(error.message,true);
+    }finally{
+      button.disabled=false;
+      button.textContent="Guardar nova palavra-passe";
+    }
+  });
+})();
+</script>
+</body>
+</html>
