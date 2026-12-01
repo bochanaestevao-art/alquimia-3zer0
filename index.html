@@ -174,11 +174,11 @@ const products = [
  {id:4,name:"Bolo de Cenoura",category:"Bolos",price:300,desc:"Uma fatia macia e reconfortante para acompanhar o seu momento especial.",emoji:"🥕",tag:"Favorito"},
  {id:5,name:"Combo Bem-Estar",category:"Combos",price:550,desc:"Uma sugestão completa para quem procura variedade, equilíbrio e muito sabor.",emoji:"🥗",tag:"Combo"},
  {id:6,name:"Prato da Horta",category:"Refeições",price:500,desc:"Uma refeição inspirada na frescura da horta, com cores, texturas e ingredientes naturais.",emoji:"🥦",tag:"Natural"},
- {id:7,name:"Sumo Natural de Laranja",category:"Sumos Naturais",price:null,desc:"Sumo preparado exclusivamente com fruta natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍊",tag:"100% fruta"},
- {id:8,name:"Sumo Natural de Ananás",category:"Sumos Naturais",price:null,desc:"Sumo preparado exclusivamente com ananás natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍍",tag:"100% fruta"},
- {id:9,name:"Sumo Natural de Melancia",category:"Sumos Naturais",price:null,desc:"Sumo preparado exclusivamente com melancia natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍉",tag:"100% fruta"},
- {id:10,name:"Sumo Natural de Manga",category:"Sumos Naturais",price:null,desc:"Sumo preparado exclusivamente com manga natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🥭",tag:"100% fruta"},
- {id:11,name:"Sumo Tropical Natural",category:"Sumos Naturais",price:null,desc:"Mistura de frutas naturais, sem adição de açúcar ou adoçantes. Frutas da receita, preço e volume a confirmar.",emoji:"🥤",tag:"100% fruta"}
+ {id:7,name:"Sumo Natural de Laranja",category:"Sumos Naturais",price:150,desc:"Sumo preparado exclusivamente com fruta natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍊",tag:"100% fruta"},
+ {id:8,name:"Sumo Natural de Ananás",category:"Sumos Naturais",price:150,desc:"Sumo preparado exclusivamente com ananás natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍍",tag:"100% fruta"},
+ {id:9,name:"Sumo Natural de Melancia",category:"Sumos Naturais",price:150,desc:"Sumo preparado exclusivamente com melancia natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🍉",tag:"100% fruta"},
+ {id:10,name:"Sumo Natural de Manga",category:"Sumos Naturais",price:150,desc:"Sumo preparado exclusivamente com manga natural, sem adição de açúcar ou adoçantes. Preço e volume a confirmar.",emoji:"🥭",tag:"100% fruta"},
+ {id:11,name:"Sumo Tropical Natural",category:"Sumos Naturais",price:150,desc:"Mistura de frutas naturais, sem adição de açúcar ou adoçantes. Frutas da receita, preço e volume a confirmar.",emoji:"🥤",tag:"100% fruta"}
 ];
 let activeProduct=null, quantity=1, cart=[], cartBeforeDirectBuy=null;
 const money=n=>new Intl.NumberFormat("pt-MZ").format(n)+" MT";
@@ -280,11 +280,74 @@ document.getElementById("backToCart").onclick=()=>{closeCheckout();document.getE
 checkoutForm.querySelectorAll('input[name="paymentMethod"]').forEach(x=>x.addEventListener("change",updatePaymentInstructions));
 checkoutForm.querySelectorAll('input[name="fulfilment"]').forEach(x=>x.addEventListener("change",updateCheckoutSummary));
 document.getElementById("copyPaymentNumber").onclick=async()=>{const n=document.getElementById("paymentNumber").textContent;try{await navigator.clipboard.writeText(n);showToast("Número copiado ✓")}catch(e){const t=document.createElement("textarea");t.value=n;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();showToast("Número copiado ✓")}};
-checkoutForm.addEventListener("submit",e=>{e.preventDefault();if(!cart.length){showToast("O carrinho está vazio.");return}const method=selectedPayment();if(!method){showToast("Seleccione M-Pesa ou e-Mola.");return}const sms=document.getElementById("paymentSms").value.trim();if(sms.length<15){showToast("Cole o SMS completo de confirmação.");document.getElementById("paymentSms").focus();return}const orderId="ALQ-"+Date.now().toString().slice(-8);const order={orderId,customerName:document.getElementById("customerName").value.trim(),customerPhone:document.getElementById("customerPhone").value.trim(),customerArea:document.getElementById("customerArea").value.trim(),fulfilment:checkoutForm.querySelector('input[name="fulfilment"]:checked').value,paymentMethod:method,paymentContact:PAYMENT_CONTACTS[method],paymentSms:sms,items:cart.map(i=>({id:i.id,name:i.name,quantity:i.qty,unitPrice:i.price})),subtotal:cartSubtotal(),delivery:selectedDelivery(),total:cartSubtotal()+selectedDelivery(),status:"Pendente de validação"};
-// Protótipo frontend: apresenta a simulação. Ainda não grava no servidor nem envia ao painel administrativo.
-console.info("Encomenda demonstrativa — ligar ao Supabase para registo administrativo:",order);
-document.getElementById("checkoutFormContent").style.display="none";document.getElementById("orderCode").textContent=orderId;document.getElementById("successOrder").classList.add("show");
+checkoutForm.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!cart.length) {
+    showToast("O carrinho está vazio.");
+    return;
+  }
+
+  const method = selectedPayment();
+  if (!method) {
+    showToast("Seleccione M-Pesa ou e-Mola.");
+    return;
+  }
+
+  const sms = document.getElementById("paymentSms").value.trim();
+  if (sms.length < 15) {
+    showToast("Cole o SMS completo de confirmação.");
+    document.getElementById("paymentSms").focus();
+    return;
+  }
+
+  const fulfilmentField = checkoutForm.querySelector('input[name="fulfilment"]:checked');
+  if (!fulfilmentField) {
+    showToast("Seleccione entrega ou levantamento.");
+    return;
+  }
+
+  const submitButton = checkoutForm.querySelector('button[type="submit"], input[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+
+  try {
+    const order = {
+      customerName: document.getElementById("customerName").value.trim(),
+      customerPhone: document.getElementById("customerPhone").value.trim(),
+      customerArea: document.getElementById("customerArea").value.trim(),
+      fulfilment: fulfilmentField.value,
+      paymentMethod: method,
+      paymentSms: sms,
+      items: cart.map(item => ({
+        id: item.id,
+        quantity: item.qty
+      }))
+    };
+
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(order)
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Não foi possível registar a encomenda.");
+    }
+
+    document.getElementById("checkoutFormContent").style.display = "none";
+    document.getElementById("orderCode").textContent = result.orderCode;
+    document.getElementById("successOrder").classList.add("show");
+    showToast("Encomenda recebida. Aguarde a validação do pagamento.");
+
+  } catch (error) {
+    showToast(error.message || "Falha na ligação. Tente novamente.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
+
 document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;cart=[];renderCart();checkoutOverlay.classList.remove("open");document.body.classList.remove("lock")};
 
 </script>
