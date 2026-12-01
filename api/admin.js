@@ -186,6 +186,35 @@ module.exports = async function handler(req, res) {
       });
     }
 
+
+    if (action === "history") {
+      const historyResponse = await fetch(
+        baseUrl + "/rest/v1/rpc/admin_get_order_audit",
+        {
+          method: "POST",
+          headers: {
+            apikey: SECRET_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ p_limit: 200 })
+        }
+      );
+
+      const historyData = await historyResponse.json().catch(() => null);
+
+      if (!historyResponse.ok) {
+        return reply(res, 502, {
+          error: "Não foi possível carregar o histórico de operações."
+        });
+      }
+
+      return reply(res, 200, {
+        success: true,
+        role: profile.role,
+        history: Array.isArray(historyData) ? historyData : []
+      });
+    }
+
     return reply(res, 400, { error: "Acção desconhecida." });
 
   } catch (error) {

@@ -37,6 +37,14 @@ button:disabled{opacity:.6}
 .actions .success{background:#245b35;color:white}
 .actions .secondary{background:#eaf1e4;color:var(--green)}
 @media(max-width:520px){.panel{padding:17px}header h1{font-size:20px}}
+.history-tools{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:12px 0}
+.history-tools select,.history-tools input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px}
+.history-entry{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:#fcfdfb}
+.history-entry h3{margin:0 0 8px;color:var(--green);font-size:15px}
+.history-entry .meta{margin-top:5px}
+.history-reason{margin-top:8px;padding:9px;background:#fff7ed;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.history-divider{border:0;border-top:1px solid var(--line);margin:24px 0}
+@media(max-width:520px){.history-tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -75,6 +83,23 @@ button:disabled{opacity:.6}
       </div>
       <div id="ordersMessage" class="meta"></div>
       <div id="ordersList"></div>
+      <hr class="history-divider">
+      <div class="topline">
+        <h2>Histórico de operações</h2>
+        <button class="secondary" id="refreshHistoryButton" type="button">Actualizar histórico</button>
+      </div>
+      <div class="history-tools">
+        <select id="historyActionFilter" aria-label="Filtrar por operação">
+          <option value="">Todas as operações</option>
+          <option value="APPROVE_PAYMENT">Aprovação de pagamento</option>
+          <option value="REJECT_PAYMENT">Rejeição de pagamento</option>
+          <option value="MARK_DELIVERED">Entrega concluída</option>
+          <option value="MARK_PICKED_UP">Levantamento concluído</option>
+        </select>
+        <input id="historySearch" type="search" placeholder="Pesquisar encomenda, responsável ou detalhe...">
+      </div>
+      <div id="historyMessage" class="meta" aria-live="polite"></div>
+      <div id="historyList"></div>
     </div>
   </section>
 </main>
@@ -82,6 +107,7 @@ button:disabled{opacity:.6}
 (function(){
   const $ = id => document.getElementById(id);
   let token = sessionStorage.getItem("alquimia_admin_token") || "";
+  let auditEntries = [];
 
   function message(id,text,isError){
     const el=$(id);
@@ -180,6 +206,101 @@ button:disabled{opacity:.6}
     }
   }
 
+  function historyActionLabel(action){
+    const labels={
+      APPROVE_PAYMENT:"Pagamento aprovado",
+      REJECT_PAYMENT:"Pagamento rejeitado",
+      MARK_DELIVERED:"Encomenda entregue",
+      MARK_PICKED_UP:"Encomenda levantada"
+    };
+    return labels[action]||String(action||"Operação");
+  }
+
+  function historyDetail(details, keys){
+    for(const key of keys){
+      if(details && details[key]!==undefined && details[key]!==null && details[key]!==""){
+        return String(details[key]);
+      }
+    }
+    return "";
+  }
+
+  function renderHistory(){
+    const actionFilter=$("historyActionFilter").value;
+    const query=$("historySearch").value.trim().toLowerCase();
+
+    const filtered=auditEntries.filter(entry=>{
+      if(actionFilter && entry.action!==actionFilter) return false;
+
+      const details=entry.details||{};
+      const searchable=[
+        entry.order_code,
+        entry.actor_email,
+        entry.action,
+        JSON.stringify(details)
+      ].join(" ").toLowerCase();
+
+      return !query || searchable.includes(query);
+    });
+
+    if(!filtered.length){
+      $("historyList").innerHTML='<div class="empty">Não existem operações para os filtros seleccionados.</div>';
+      return;
+    }
+
+    $("historyList").innerHTML=filtered.map(entry=>{
+      const details=entry.details||{};
+      const previousPayment=historyDetail(details,["previous_payment_status","old_payment_status","payment_status_before"]);
+      const newPayment=historyDetail(details,["new_payment_status","payment_status","payment_status_after"]);
+      const previousOrder=historyDetail(details,["previous_order_status","old_order_status","order_status_before"]);
+      const newOrder=historyDetail(details,["new_order_status","order_status","order_status_after"]);
+      const reason=historyDetail(details,["reason","rejection_reason","motivo"]);
+      const date=entry.created_at
+        ? new Date(entry.created_at).toLocaleString("pt-MZ")
+        : "Data não disponível";
+
+      const states=[];
+      if(previousPayment||newPayment){
+        states.push("Pagamento: "+(previousPayment||"—")+" → "+(newPayment||"—"));
+      }
+      if(previousOrder||newOrder){
+        states.push("Encomenda: "+(previousOrder||"—")+" → "+(newOrder||"—"));
+      }
+
+      return `
+        <article class="history-entry">
+          <h3>${escapeHTML(historyActionLabel(entry.action))}</h3>
+          <div class="meta">
+            Encomenda: <strong>${escapeHTML(entry.order_code||"Sem código")}</strong><br>
+            Responsável: ${escapeHTML(entry.actor_email||"Conta não identificada")}<br>
+            Data e hora: ${escapeHTML(date)}
+            ${states.length?"<br>"+states.map(escapeHTML).join("<br>"):""}
+          </div>
+          ${reason?'<div class="history-reason"><strong>Motivo:</strong> '+escapeHTML(reason)+'</div>':""}
+        </article>`;
+    }).join("");
+  }
+
+  async function loadHistory(){
+    $("historyMessage").textContent="A carregar histórico...";
+    $("historyList").innerHTML="";
+
+    try{
+      const data=await api("/api/admin?action=history");
+      auditEntries=Array.isArray(data.history)?data.history:[];
+      $("historyMessage").textContent=auditEntries.length+
+        " operação(ões) registada(s).";
+      renderHistory();
+    }catch(error){
+      $("historyMessage").textContent=error.message||
+        "Não foi possível carregar o histórico.";
+      $("historyList").innerHTML="";
+      if(error.message.includes("Sessão")||error.message.includes("autorização")){
+        logout();
+      }
+    }
+  }
+
   async function performOrderAction(orderId, action, button){
     let reason="";
 
@@ -217,6 +338,7 @@ button:disabled{opacity:.6}
       });
 
       await loadOrders();
+      await loadHistory();
       message("ordersMessage","Operação concluída e registada no histórico.");
     }catch(error){
       message("ordersMessage",error.message,true);
@@ -251,6 +373,7 @@ button:disabled{opacity:.6}
       $("loginPanel").classList.add("hidden");
       $("dashboard").classList.remove("hidden");
       await loadOrders();
+      await loadHistory();
     }catch(error){
       logout();
       message("loginMessage",error.message,true);
@@ -288,6 +411,9 @@ button:disabled{opacity:.6}
 
   $("logoutButton").addEventListener("click",logout);
   $("refreshButton").addEventListener("click",loadOrders);
+  $("refreshHistoryButton").addEventListener("click",loadHistory);
+  $("historyActionFilter").addEventListener("change",renderHistory);
+  $("historySearch").addEventListener("input",renderHistory);
 
   if(token) openDashboard();
 })();
