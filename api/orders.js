@@ -1,19 +1,5 @@
 const crypto = require("crypto");
 
-const PRODUCTS = {
-  1: { name: "Bowl Verde & Fresco", price: 450 },
-  2: { name: "Salada Energia", price: 380 },
-  3: { name: "Sanduíche Natural", price: 250 },
-  4: { name: "Bolo de Cenoura", price: 300 },
-  5: { name: "Combo Bem-Estar", price: 550 },
-  6: { name: "Prato da Horta", price: 500 },
-  7: { name: "Sumo Natural de Laranja", price: 150 },
-  8: { name: "Sumo Natural de Ananás", price: 150 },
-  9: { name: "Sumo Natural de Melancia", price: 150 },
-  10: { name: "Sumo Natural de Manga", price: 150 },
-  11: { name: "Sumo Tropical Natural", price: 150 }
-};
-
 const PAYMENT_CONTACTS = {
   mpesa: "840000000",
   emola: "860000000"
@@ -58,30 +44,23 @@ module.exports = async function handler(req, res) {
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 20)
       return res.status(400).json({ error: "Carrinho inválido." });
 
-    const items = [];
-    let subtotal = 0;
+    const requestedItems = [];
+    const uniqueIds = new Set();
 
     for (const item of body.items) {
       const id = Number(item.id);
       const quantity = Number(item.quantity);
-      const product = PRODUCTS[id];
 
-      if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20)
-        return res.status(400).json({ error: "Produto ou quantidade inválida." });
+      if (!Number.isInteger(id) || id < 1 ||
+          !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+        return res.status(400).json({
+          error: "Produto ou quantidade inválida."
+        });
+      }
 
-      const unitPrice = product.price;
-      subtotal += unitPrice * quantity;
-
-      items.push({
-        id,
-        name: product.name,
-        quantity,
-        unitPrice
-      });
+      requestedItems.push({ id, quantity });
+      uniqueIds.add(id);
     }
-
-    const deliveryFee = fulfilment === "delivery" ? 150 : 0;
-    const total = subtotal + deliveryFee;
 
     const supabaseUrl = process.env.SUPABASE_URL;
     const secretKey =
@@ -94,7 +73,77 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const orderCode = "ALQ-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+    // Consultar preços e disponibilidade directamente na base de dados.
+    const ids = Array.from(uniqueIds);
+    const productUrl = new URL(
+      supabaseUrl.replace(/\/$/, "") + "/rest/v1/products"
+    );
+
+    productUrl.searchParams.set(
+      "select",
+      "id,name,price,available"
+    );
+    productUrl.searchParams.set("id", "in.(" + ids.join(",") + ")");
+
+    const productsResponse = await fetch(productUrl, {
+      headers: {
+        apikey: secretKey,
+        Authorization: "Bearer " + secretKey
+      }
+    });
+
+    if (!productsResponse.ok) {
+      return res.status(502).json({
+        error: "Não foi possível validar os preços. Tente novamente."
+      });
+    }
+
+    const databaseProducts = await productsResponse.json();
+    const productMap = new Map(
+      databaseProducts.map(product => [Number(product.id), product])
+    );
+
+    if (productMap.size !== uniqueIds.size) {
+      return res.status(400).json({
+        error: "Um ou mais produtos já não existem no catálogo."
+      });
+    }
+
+    const items = [];
+    let subtotal = 0;
+
+    for (const requested of requestedItems) {
+      const product = productMap.get(requested.id);
+
+      if (!product || product.available !== true) {
+        return res.status(400).json({
+          error: "Um dos produtos já não está disponível."
+        });
+      }
+
+      const unitPrice = Number(product.price);
+
+      if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+        return res.status(502).json({
+          error: "Preço inválido no catálogo. Contacte a loja."
+        });
+      }
+
+      subtotal += unitPrice * requested.quantity;
+
+      items.push({
+        id: requested.id,
+        name: product.name,
+        quantity: requested.quantity,
+        unitPrice
+      });
+    }
+
+    const deliveryFee = fulfilment === "delivery" ? 150 : 0;
+    const total = subtotal + deliveryFee;
+
+    const orderCode =
+      "ALQ-" + crypto.randomBytes(4).toString("hex").toUpperCase();
 
     const order = {
       order_code: orderCode,
@@ -118,9 +167,10 @@ module.exports = async function handler(req, res) {
       {
         method: "POST",
         headers: {
-          "apikey": secretKey,
+          apikey: secretKey,
+          Authorization: "Bearer " + secretKey,
           "Content-Type": "application/json",
-          "Prefer": "return=minimal"
+          Prefer: "return=minimal"
         },
         body: JSON.stringify(order)
       }
@@ -138,7 +188,6 @@ module.exports = async function handler(req, res) {
       status: "PENDING",
       total
     });
-
   } catch (error) {
     return res.status(500).json({
       error: "Erro interno ao processar a encomenda."
