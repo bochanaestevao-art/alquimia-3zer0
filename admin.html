@@ -31,6 +31,11 @@ button:disabled{opacity:.6}
 .sms{white-space:pre-wrap;background:#f5f7f2;border-radius:9px;padding:12px;margin-top:10px;font-size:13px;overflow-wrap:anywhere}
 .status{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf3e7;color:var(--green);font-size:11px;font-weight:bold;margin:4px 4px 4px 0}
 .empty{color:var(--muted);font-size:14px;padding:18px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.actions button{font-size:12px;padding:10px 13px}
+.actions .danger{background:#a23827;color:white}
+.actions .success{background:#245b35;color:white}
+.actions .secondary{background:#eaf1e4;color:var(--green)}
 @media(max-width:520px){.panel{padding:17px}header h1{font-size:20px}}
 </style>
 </head>
@@ -116,6 +121,30 @@ button:disabled{opacity:.6}
       }
       $("ordersList").innerHTML=orders.map(order=>{
         const items=Array.isArray(order.items)?order.items:[];
+        const paymentStatus=String(order.payment_status||"").toUpperCase();
+        const orderStatus=String(order.order_status||"").toUpperCase();
+        let actionButtons="";
+
+        if(paymentStatus==="PENDING"){
+          actionButtons=`
+            <div class="actions">
+              <button class="success" data-order-action="APPROVE_PAYMENT" data-order-id="${escapeHTML(order.id)}">Aprovar pagamento</button>
+              <button class="danger" data-order-action="REJECT_PAYMENT" data-order-id="${escapeHTML(order.id)}">Rejeitar pagamento</button>
+            </div>`;
+        }else if(paymentStatus==="APPROVED" && orderStatus==="PROCESSING"){
+          if(order.fulfilment==="delivery"){
+            actionButtons=`
+              <div class="actions">
+                <button class="success" data-order-action="MARK_DELIVERED" data-order-id="${escapeHTML(order.id)}">Marcar como entregue</button>
+              </div>`;
+          }else if(order.fulfilment==="pickup"){
+            actionButtons=`
+              <div class="actions">
+                <button class="success" data-order-action="MARK_PICKED_UP" data-order-id="${escapeHTML(order.id)}">Marcar como levantada</button>
+              </div>`;
+          }
+        }
+
         const products=items.map(item=>
           escapeHTML(item.name||item.title||item.product_name||"Produto")+
           " × "+escapeHTML(item.quantity||1)
@@ -138,6 +167,7 @@ button:disabled{opacity:.6}
               <span class="status">Pagamento: ${escapeHTML(order.payment_status)}</span>
               <span class="status">Encomenda: ${escapeHTML(order.order_status)}</span>
             </div>
+            ${actionButtons}
             <strong class="meta">Mensagem de confirmação enviada:</strong>
             <div class="sms">${escapeHTML(order.payment_sms||"Sem mensagem registada.")}</div>
           </article>`;
@@ -149,6 +179,62 @@ button:disabled{opacity:.6}
       }
     }
   }
+
+  async function performOrderAction(orderId, action, button){
+    let reason="";
+
+    if(action==="REJECT_PAYMENT"){
+      reason=window.prompt("Indique o motivo da rejeição do pagamento:");
+      if(reason===null) return;
+      reason=reason.trim();
+      if(!reason){
+        message("ordersMessage","O motivo da rejeição é obrigatório.",true);
+        return;
+      }
+    }else{
+      const confirmations={
+        APPROVE_PAYMENT:"Confirma a aprovação deste pagamento?",
+        MARK_DELIVERED:"Confirma que esta encomenda foi entregue ao cliente?",
+        MARK_PICKED_UP:"Confirma que esta encomenda foi levantada pelo cliente?"
+      };
+
+      if(!window.confirm(confirmations[action]||"Confirma esta operação?")) return;
+    }
+
+    button.disabled=true;
+    const originalText=button.textContent;
+    button.textContent="A processar...";
+
+    try{
+      await api("/api/admin",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          order_id:orderId,
+          action,
+          reason
+        })
+      });
+
+      await loadOrders();
+      message("ordersMessage","Operação concluída e registada no histórico.");
+    }catch(error){
+      message("ordersMessage",error.message,true);
+      button.disabled=false;
+      button.textContent=originalText;
+    }
+  }
+
+  $("ordersList").addEventListener("click",event=>{
+    const button=event.target.closest("[data-order-action]");
+    if(!button || button.disabled) return;
+
+    performOrderAction(
+      button.dataset.orderId,
+      button.dataset.orderAction,
+      button
+    );
+  });
 
   function logout(){
     token="";
