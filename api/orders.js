@@ -8,10 +8,10 @@ const PAYMENT_CONTACTS = {
 function sanitizePaymentSms(value) {
   return String(value || "")
     // Remove a taxa de transferência, sem apagar o valor enviado.
-    .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
-    .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+[\d.,]+\s*MT\.?/gi, "")
+    .replace(/\bTaxa\s*:\s*[\d.,]+\s*MT\.?/gi, "")
     // Remove saldos pessoais nos formatos M-Pesa e e-Mola.
-    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?[\d.,]+\s*MT\.?/gi, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([,.!?])/g, "$1")
     .replace(/\s{2,}/g, " ")
