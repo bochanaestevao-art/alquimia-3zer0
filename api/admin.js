@@ -10,6 +10,17 @@ function reply(res, status, data) {
   return res.status(status).json(data);
 }
 
+function sanitizeAdminPaymentSms(value) {
+  return String(value || "")
+    .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function isUuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
@@ -653,7 +664,10 @@ module.exports = async function handler(req, res) {
         success: true,
         role: profile.role,
         permissions,
-        orders
+        orders: orders.map(order => ({
+          ...order,
+          payment_sms: sanitizeAdminPaymentSms(order.payment_sms)
+        }))
       });
     }
 

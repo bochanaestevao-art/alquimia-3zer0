@@ -1,18 +1,20 @@
 const crypto = require("crypto");
 
 const PAYMENT_CONTACTS = {
-  mpesa: "840000000",
-  emola: "860000000"
+  mpesa: "847455819",
+  emola: "877455819"
 };
 
 function sanitizePaymentSms(value) {
   return String(value || "")
-    .replace(/\s+e\s+a\s+taxa\s+foi\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    // Remove a taxa de transferência, sem apagar o valor enviado.
+    .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
     .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
-    .replace(/O\s+saldo\s+da\s+tua\s+conta\s+(?:e|é)\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
-    .replace(/O\s+teu\s+novo\s+saldo\s+M-Pesa\s+e\s+de\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    // Remove saldos pessoais nos formatos M-Pesa e e-Mola.
+    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([,.!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 

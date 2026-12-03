@@ -197,7 +197,7 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
      <div class="choiceRow"><label class="choice"><input type="radio" name="paymentMethod" value="mpesa" required> M-Pesa</label><label class="choice"><input type="radio" name="paymentMethod" value="emola" required> e-Mola</label></div>
      <div id="paymentInstructions" class="paymentInstructions" hidden>
       <h4 id="paymentTitle">PAGAR POR M-PESA</h4>
-      <div class="payNumber"><strong id="paymentNumber">840000000</strong><button type="button" class="copyNumber" id="copyPaymentNumber">Copiar número</button></div>
+      <div class="payNumber"><strong id="paymentNumber">847455819</strong><button type="button" class="copyNumber" id="copyPaymentNumber">Copiar número</button></div>
       <ol><li>Copie o número apresentado.</li><li>Entre no seu M-Pesa ou e-Mola.</li><li>Envie exactamente o valor total indicado.</li><li>Regresse à loja para concluir a encomenda.</li></ol>
      </div>
     </section>
@@ -495,7 +495,7 @@ document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCheckout();closeProduct();document.getElementById("cartDrawer").classList.remove("open");document.body.classList.remove("lock")}});
 
 // Checkout manual da Alquimia 3zer0 (contactos provisórios configuráveis)
-const PAYMENT_CONTACTS={mpesa:"840000000",emola:"860000000"};
+const PAYMENT_CONTACTS={mpesa:"847455819",emola:"877455819"};
 const DELIVERY_FEE=150;
 const checkoutOverlay=document.getElementById("checkoutOverlay");
 const checkoutForm=document.getElementById("checkoutForm");
@@ -520,12 +520,14 @@ document.getElementById("copyPaymentNumber").onclick=async()=>{const n=document.
 
 function cleanPaymentProof(value) {
   return String(value || "")
-    .replace(/\s+e\s+a\s+taxa\s+foi\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    // Remove a taxa de transferência, sem apagar o valor enviado.
+    .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
     .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
-    .replace(/O\s+saldo\s+da\s+tua\s+conta\s+(?:e|é)\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
-    .replace(/O\s+teu\s+novo\s+saldo\s+M-Pesa\s+e\s+de\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    // Remove saldos pessoais nos formatos M-Pesa e e-Mola.
+    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([,.!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
     .trim();
 }
 
