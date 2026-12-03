@@ -105,6 +105,191 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 .proofWarningCard p{margin:0 0 10px;color:#465444;font-size:14px;line-height:1.55}
 .proofWarningCard small{display:block;color:#64804c;font-size:12px;line-height:1.5;font-weight:700}
 
+
+/* EXPERIENCIA 3D ALQUIMIA 3ZER0 */
+.checkoutPanel.success-mode {
+ background:#fff!important;
+}
+.successCard3d {
+ width:min(440px,94%)!important;
+ min-height:340px!important;
+ padding:25px 20px 18px!important;
+ border-radius:30px!important;
+ background:#176B45!important;
+ color:#fff!important;
+ box-shadow:0 28px 65px rgba(23,107,69,.24),
+            inset 0 1px 0 rgba(255,255,255,.22),
+            inset 0 -12px 30px rgba(0,45,25,.12)!important;
+ animation:alqCardEnter .9s cubic-bezier(.2,.8,.2,1) both,
+           alqCardFloat 5s ease-in-out 1s infinite!important;
+}
+.successBrandMark {
+ width:48px!important;
+ height:48px!important;
+ border-radius:15px!important;
+ background:rgba(255,255,255,.13)!important;
+ border:1px solid rgba(255,255,255,.55)!important;
+ color:#fff!important;
+}
+.successBrandMark span {display:none!important}
+.successBrandName {
+ color:#fff!important;
+ letter-spacing:3.5px!important;
+ font-size:14px!important;
+}
+.successBrandName b {color:#fff!important}
+.successCardLabel {
+ color:rgba(255,255,255,.88)!important;
+ font-size:9px!important;
+ letter-spacing:2.2px!important;
+}
+.alqCartScene {
+ position:relative;
+ width:100%;
+ height:145px;
+ margin:10px auto 4px;
+ overflow:hidden;
+ perspective:700px;
+}
+.alqCartTrack {
+ position:absolute;
+ left:7%;
+ right:7%;
+ bottom:19px;
+ height:2px;
+ border-radius:50%;
+ background:rgba(255,255,255,.24);
+}
+.alqCart {
+ position:absolute;
+ z-index:3;
+ width:116px;
+ height:100px;
+ left:50%;
+ bottom:19px;
+ transform:translateX(-50%);
+ animation:alqCartJourney 7s ease-in-out infinite;
+ filter:drop-shadow(0 10px 7px rgba(0,35,18,.22));
+}
+.alqCartBasket {
+ position:absolute;
+ left:20px;
+ top:23px;
+ width:82px;
+ height:47px;
+ border:4px solid #fff;
+ border-top:3px solid #fff;
+ border-radius:5px 5px 17px 17px;
+ transform:skewX(-9deg) rotateX(-7deg);
+ background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.04));
+ box-shadow:inset 0 -8px 12px rgba(0,35,18,.13);
+}
+.alqCartBasket:before,
+.alqCartBasket:after {
+ content:"";
+ position:absolute;
+ top:0;
+ bottom:0;
+ width:2px;
+ background:rgba(255,255,255,.72);
+}
+.alqCartBasket:before {left:25px}
+.alqCartBasket:after {right:25px}
+.alqCartBasketLine {
+ position:absolute;
+ left:0;
+ right:0;
+ top:19px;
+ height:2px;
+ background:rgba(255,255,255,.72);
+}
+.alqCartHandle {
+ position:absolute;
+ left:7px;
+ top:13px;
+ width:23px;
+ height:39px;
+ border-left:4px solid #fff;
+ border-top:4px solid #fff;
+ border-radius:8px 0 0 0;
+ transform:skewY(-12deg);
+}
+.alqCartWheel {
+ position:absolute;
+ bottom:0;
+ width:17px;
+ height:17px;
+ border:4px solid #fff;
+ border-radius:50%;
+ background:#176B45;
+ box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.alqWheelOne {left:32px}
+.alqWheelTwo {right:5px}
+.alqFruit {
+ position:absolute;
+ z-index:2;
+ top:3px;
+ left:50%;
+ font-size:25px;
+ opacity:0;
+ transform:translate(-50%,-35px) scale(.7) rotate(-25deg);
+ filter:drop-shadow(0 4px 3px rgba(0,35,18,.2));
+ animation:alqFruitDrop 7s ease-in-out infinite;
+}
+.alqFruitOne {margin-left:-32px;animation-delay:0s}
+.alqFruitTwo {margin-left:0;animation-delay:.35s}
+.alqFruitThree {margin-left:32px;animation-delay:.7s}
+.alqFruitFour {margin-left:-12px;animation-delay:1.05s}
+.alqFruitFive {margin-left:20px;animation-delay:1.4s}
+.alqCartCaption {
+ margin-top:2px;
+ letter-spacing:2px!important;
+}
+.successCardShine {
+ animation:alqShine 4.5s 1s infinite!important;
+}
+@keyframes alqCartJourney {
+ 0% {transform:translateX(-190px) rotateY(18deg);opacity:0}
+ 12% {transform:translateX(-50%) rotateY(0);opacity:1}
+ 65% {transform:translateX(-50%) rotateY(0);opacity:1}
+ 88% {transform:translateX(190px) rotateY(-12deg);opacity:0}
+ 100% {transform:translateX(190px) rotateY(-12deg);opacity:0}
+}
+@keyframes alqFruitDrop {
+ 0%,12% {opacity:0;transform:translate(-50%,-35px) scale(.65) rotate(-25deg)}
+ 18% {opacity:1}
+ 34% {opacity:1;transform:translate(-50%,67px) scale(1) rotate(12deg)}
+ 42%,68%,100% {opacity:0;transform:translate(-50%,75px) scale(.8) rotate(30deg)}
+}
+.successGreeting {
+ color:#176B45!important;
+ font-size:18px!important;
+}
+.successGreeting strong {color:#176B45!important}
+.successMessage h3 {color:#176B45!important}
+.successMessage p {color:#52665A!important}
+.successMessage .successSignature strong {color:#176B45!important}
+.successPending {
+ background:#F1F7F3!important;
+ border-color:#D6E8DC!important;
+ color:#176B45!important;
+}
+@media(max-width:560px) {
+ .successCard3d {
+  width:min(440px,100%)!important;
+  min-height:320px!important;
+  padding:22px 15px 16px!important;
+ }
+ .alqCartScene {height:135px}
+ .successBrandName {font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+ .alqCart,.alqFruit {animation:none!important}
+ .alqCart {opacity:1;transform:translateX(-50%)}
+ .alqFruit {opacity:1;transform:translate(-50%,55px) scale(.8)}
+}
+
 </style>
 </head>
 <body class="lock">
@@ -221,17 +406,36 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
   </div>
   <div class="successOrder" id="successOrder">
    <div class="successCard3d">
-    <div class="successBrandMark" aria-hidden="true">A<span>✦</span></div>
+    <div class="successBrandMark" aria-hidden="true">A</div>
     <div class="successBrandName">ALQUIMIA <b>3ZER0</b></div>
-    <div class="successIcon" aria-hidden="true">✓</div>
-    <div class="successCardLabel">COMPRA REGISTADA</div>
+    <div class="successCardLabel">OBRIGADO POR ESCOLHER A NOSSA MARCA</div>
+
+    <div class="alqCartScene" aria-label="Animação de carrinho a receber frutas frescas">
+     <div class="alqCartTrack"></div>
+     <div class="alqFruit alqFruitOne">🍊</div>
+     <div class="alqFruit alqFruitTwo">🍎</div>
+     <div class="alqFruit alqFruitThree">🥑</div>
+     <div class="alqFruit alqFruitFour">🍐</div>
+     <div class="alqFruit alqFruitFive">🍋</div>
+     <div class="alqCart">
+      <div class="alqCartHandle"></div>
+      <div class="alqCartBasket">
+       <span class="alqCartBasketLine"></span>
+      </div>
+      <div class="alqCartWheel alqWheelOne"></div>
+      <div class="alqCartWheel alqWheelTwo"></div>
+     </div>
+    </div>
+
+    <div class="successCardLabel alqCartCaption">FRESCURA • QUALIDADE • BEM-ESTAR</div>
     <div class="successCardShine"></div>
    </div>
+
    <div class="successMessage">
-    <p class="successGreeting">Caro/a <strong id="successCustomerName">cliente</strong>,</p>
-    <h3>A Alquimia 3zer0 agradece de coração a sua compra!</h3>
-    <p>A sua encomenda foi recebida com sucesso e encontra-se em análise. Dentro de instantes, a nossa equipa entrará em contacto consigo para dar seguimento ao seu pedido.</p>
-    <p>Obrigado/a por confiar na Alquimia 3zer0 e por fazer parte da nossa jornada de bem-estar.</p>
+    <p class="successGreeting">Olá, <strong id="successCustomerName">cliente</strong>!</p>
+    <h3>Obrigado por comprar na Alquimia 3zer0!</h3>
+    <p>A sua encomenda foi recebida com carinho. A nossa equipa entrará em contacto consigo para dar seguimento ao seu pedido.</p>
+    <p>Preparamos cada escolha com dedicação. Obrigado por fazer parte da família Alquimia 3zer0.</p>
     <p class="successSignature">Com carinho,<br><strong>Equipa Alquimia 3zer0</strong></p>
     <div class="orderCode" id="orderCode"></div>
     <p class="successPending"><strong>Estado: PENDENTE — aguarda validação do pagamento</strong></p>
