@@ -5,6 +5,17 @@ const PAYMENT_CONTACTS = {
   emola: "860000000"
 };
 
+function sanitizePaymentSms(value) {
+  return String(value || "")
+    .replace(/\s+e\s+a\s+taxa\s+foi\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/O\s+saldo\s+da\s+tua\s+conta\s+(?:e|é)\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/O\s+teu\s+novo\s+saldo\s+M-Pesa\s+e\s+de\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.!?])/g, "$1")
+    .trim();
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -21,7 +32,7 @@ module.exports = async function handler(req, res) {
     const customerArea = String(body.customerArea || "").trim();
     const fulfilment = body.fulfilment;
     const paymentMethod = body.paymentMethod;
-    const paymentSms = String(body.paymentSms || "").trim();
+    const paymentSms = sanitizePaymentSms(body.paymentSms);
 
     if (customerName.length < 2 || customerName.length > 100)
       return res.status(400).json({ error: "Nome inválido." });
@@ -40,6 +51,19 @@ module.exports = async function handler(req, res) {
 
     if (paymentSms.length < 15 || paymentSms.length > 5000)
       return res.status(400).json({ error: "Cole o SMS completo de confirmação." });
+
+    const hasPaymentAmount =
+      /Transferiste\s+\d+(?:[.,]\d{1,2})?\s*MT/i.test(paymentSms);
+
+    const hasPaymentIdentifier = paymentMethod === "emola"
+      ? /ID\s+da\s+transa(?:c|ç)(?:a|ã)o\s+[A-Z0-9.]+/i.test(paymentSms)
+      : /Confirmado\s+[A-Z0-9]+/i.test(paymentSms);
+
+    if (!hasPaymentAmount || !hasPaymentIdentifier) {
+      return res.status(400).json({
+        error: "Comprovativo incompleto. Cole novamente toda a mensagem de confirmação."
+      });
+    }
 
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 20)
       return res.status(400).json({ error: "Carrinho inválido." });

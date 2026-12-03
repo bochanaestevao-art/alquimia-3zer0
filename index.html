@@ -54,6 +54,57 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 .alqBotMessages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.alqBotMsg{max-width:90%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.5;white-space:pre-wrap}.alqBotMsg.bot{align-self:flex-start;background:#edf4df;color:#263b25;border-bottom-left-radius:5px}.alqBotMsg.user{align-self:flex-end;background:var(--green);color:white;border-bottom-right-radius:5px}.alqBotQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px}.alqBotQuick button{border:1px solid #d7e3ca;background:#fff;color:var(--green);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.alqBotForm{display:flex;gap:8px;padding:11px;border-top:1px solid #e5ebd9}.alqBotForm input{min-width:0;flex:1;border:1px solid #d8e2ce;border-radius:999px;padding:11px 13px;font:inherit;font-size:13px}.alqBotForm button{border:0;border-radius:50%;width:42px;height:42px;background:var(--green);color:white;font-weight:900}
 @media(max-width:560px){.alqBotFab{right:13px;bottom:13px;padding:12px 15px}.alqBotPanel{right:10px;bottom:72px;width:calc(100vw - 20px);height:min(500px,calc(100vh - 95px))}}
 
+
+/* CONFIRMACAO PREMIUM ALQUIMIA 3ZER0 */
+.checkoutOverlay.success-mode{background:#fff;backdrop-filter:none;padding:0}
+.checkoutPanel.success-mode{width:100%;height:100%;max-height:100%;overflow-y:auto;border-radius:0;padding:clamp(20px,5vw,54px);background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.successOrder.show{width:min(680px,100%);margin:auto;display:flex;flex-direction:column;align-items:center;gap:24px;padding:12px 0 30px;text-align:center}
+.successCard3d{position:relative;isolation:isolate;overflow:hidden;width:min(390px,90%);min-height:205px;padding:27px 22px;border-radius:25px;background:linear-gradient(135deg,#174d2a 0%,#278344 52%,#8bbd45 100%);color:#fff;box-shadow:0 22px 45px #174d2a38,inset 0 1px 1px #ffffff55;transform-style:preserve-3d;animation:alqCardEnter .9s cubic-bezier(.2,.8,.2,1) both,alqCardFloat 5s ease-in-out 1s infinite}
+.successCard3d:before{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-65px;top:-95px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 18px #ffffff0c,0 0 0 38px #ffffff0a}
+.successBrandMark{position:relative;display:grid;place-items:center;width:53px;height:53px;margin:0 auto 10px;border:1px solid #ffffffa0;border-radius:17px;background:#ffffff20;font-family:Georgia,serif;font-size:32px;font-weight:900}
+.successBrandMark span{position:absolute;right:-7px;top:-8px;font:15px sans-serif;color:#d7f3a4}
+.successBrandName{font-size:13px;font-weight:800;letter-spacing:3px}
+.successBrandName b{color:#d8f3a0}
+.successCard3d .successIcon{display:grid;place-items:center;width:43px;height:43px;margin:15px auto 8px;border:2px solid #d9f3a5;border-radius:50%;color:#fff;font-size:25px;font-weight:900;animation:alqCheckPop .55s .45s both}
+.successCardLabel{font-size:10px;font-weight:900;letter-spacing:3px;color:#e2f4c7}
+.successCardShine{position:absolute;inset:-80% auto -80% -45%;z-index:-1;width:35%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff35,transparent);animation:alqShine 4.5s 1s infinite}
+.successMessage{width:min(560px,100%);animation:alqMessageIn .7s .2s both}
+.successMessage h3{margin:12px 0;color:#245f34;font-size:clamp(21px,4vw,28px);line-height:1.25}
+.successMessage p{color:#667565;font-size:14px;line-height:1.8;margin:12px 0}
+.successMessage .successGreeting{color:#294d30;font-size:16px}
+.successMessage .successGreeting strong{color:#28743c}
+.successMessage .successSignature{color:#526650}
+.successMessage .successSignature strong{color:#28743c}
+.successMessage .orderCode{margin-top:8px}
+.successPending{padding:12px;border:1px solid #e4edda;border-radius:12px;background:#f5f9ef;color:#52703d!important;font-size:12px!important}
+.successBackBtn{display:block;width:min(360px,100%);min-height:52px;margin:22px auto 0;border:0;cursor:pointer;box-shadow:0 10px 22px #28743c25;transition:transform .2s,box-shadow .2s}
+.successBackBtn:hover{transform:translateY(-3px);box-shadow:0 14px 26px #28743c35}
+@keyframes alqCardEnter{from{opacity:0;transform:perspective(900px) rotateX(18deg) rotateY(-18deg) translateY(35px) scale(.88)}to{opacity:1;transform:perspective(900px) rotateX(0) rotateY(0) translateY(0) scale(1)}}
+@keyframes alqCardFloat{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-7px) rotateX(2deg)}}
+@keyframes alqCheckPop{from{opacity:0;transform:scale(.3) rotate(-35deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes alqShine{0%,55%{left:-45%}85%,100%{left:120%}}
+@keyframes alqMessageIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.checkoutPanel.success-mode{padding:22px 18px}.successCard3d{min-height:190px;padding:22px 16px}.successMessage p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.successCard3d,.successMessage,.successCard3d .successIcon,.successCardShine{animation:none!important}.successBackBtn{transition:none}}
+
+
+/* Confirmação: ocultar apenas o cabeçalho antigo do checkout */
+.checkoutPanel.success-mode .checkoutHead,
+.checkoutPanel.success-mode .checkoutLead {
+  display: none !important;
+}
+
+
+/* Aviso de comprovativo incompleto */
+.proofWarningOverlay{position:fixed;inset:0;z-index:120;background:rgba(10,30,14,.72);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:20px}
+.proofWarningOverlay[hidden]{display:none!important}
+.proofWarningCard{position:relative;width:min(390px,100%);background:#fff;border-radius:22px;padding:30px 23px 25px;text-align:center;box-shadow:0 24px 70px #0005;animation:pop .22s ease-out}
+.proofWarningClose{position:absolute;right:13px;top:10px;width:35px;height:35px;border:0;border-radius:50%;background:#edf4e5;color:#315b28;font-size:25px;line-height:1;cursor:pointer}
+.proofWarningIcon{width:43px;height:43px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#fff2d8;color:#9a6811;font-size:25px;font-weight:900}
+.proofWarningCard h3{margin:0 0 10px;color:var(--green);font-size:19px}
+.proofWarningCard p{margin:0 0 10px;color:#465444;font-size:14px;line-height:1.55}
+.proofWarningCard small{display:block;color:#64804c;font-size:12px;line-height:1.5;font-weight:700}
+
 </style>
 </head>
 <body class="lock">
@@ -151,15 +202,42 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
      </div>
     </section>
     <section class="checkoutSection"><h3>4. Comprovativo de pagamento</h3>
-     <div class="checkoutField"><label for="paymentSms">Cole aqui o SMS completo de confirmação</label><textarea id="paymentSms" name="paymentSms" required minlength="15" placeholder="Copie a mensagem SMS completa que recebeu após efectuar o pagamento e cole-a aqui."></textarea></div>
-     <p class="checkoutNotice">Cole a mensagem completa recebida do M-Pesa ou e-Mola. Não precisa de escrever a referência separadamente. A administração irá verificar o pagamento.</p>
+     <div class="checkoutField"><label for="paymentSms">Cole aqui o SMS de confirmação</label><textarea id="paymentSms" name="paymentSms" required minlength="15" placeholder="Copie a mensagem SMS completa que recebeu após efectuar o pagamento e cole-a aqui."></textarea></div>
+     <p class="checkoutNotice">Cole o SMS recebido. O saldo e a taxa de transferência são ocultados automaticamente. Pode editar o comprovativo antes de submeter. A administração irá verificar o pagamento.</p>
     </section>
     <section class="checkoutSection"><h3>Resumo da encomenda</h3><div id="checkoutSummary"></div><div class="checkoutTotal"><span>Subtotal</span><strong id="checkoutSubtotal">0 MT</strong></div><div class="checkoutTotal"><span>Delivery</span><strong id="checkoutDelivery">0 MT</strong></div><div class="checkoutTotal grand"><span>Total a pagar</span><strong id="checkoutGrandTotal">0 MT</strong></div></section>
     <div class="checkoutActions"><button type="button" class="backCheckout" id="backToCart">Voltar ao carrinho</button><button type="submit" class="addbtn" id="submitOrder">Submeter encomenda →</button></div>
     <p class="checkoutNotice">A encomenda ficará pendente até a Alquimia 3zer0 confirmar o pagamento. Não envie um novo pagamento se já efectuou a transferência.</p>
    </div>
   </form>
-  <div class="successOrder" id="successOrder"><div class="successIcon">✓</div><h3>Encomenda recebida com sucesso!</h3><p>A sua encomenda foi registada. A equipa da Alquimia 3zer0 irá verificar o comprovativo e confirmar o pagamento.</p><div class="orderCode" id="orderCode"></div><p><strong>Estado: PENDENTE — aguarda validação do pagamento</strong></p><button type="button" class="addbtn" id="finishCheckout">Voltar à loja</button></div>
+  <div id="paymentProofWarning" class="proofWarningOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="proofWarningTitle">
+   <div class="proofWarningCard">
+    <button type="button" id="closePaymentProofWarning" class="proofWarningClose" aria-label="Fechar">×</button>
+    <div class="proofWarningIcon">!</div>
+    <h3 id="proofWarningTitle">Comprovativo incompleto</h3>
+    <p>Cole novamente toda a mensagem de confirmação.</p>
+    <small>O seu saldo é privado e não fica visível à equipa.</small>
+   </div>
+  </div>
+  <div class="successOrder" id="successOrder">
+   <div class="successCard3d">
+    <div class="successBrandMark" aria-hidden="true">A<span>✦</span></div>
+    <div class="successBrandName">ALQUIMIA <b>3ZER0</b></div>
+    <div class="successIcon" aria-hidden="true">✓</div>
+    <div class="successCardLabel">COMPRA REGISTADA</div>
+    <div class="successCardShine"></div>
+   </div>
+   <div class="successMessage">
+    <p class="successGreeting">Caro/a <strong id="successCustomerName">cliente</strong>,</p>
+    <h3>A Alquimia 3zer0 agradece de coração a sua compra!</h3>
+    <p>A sua encomenda foi recebida com sucesso e encontra-se em análise. Dentro de instantes, a nossa equipa entrará em contacto consigo para dar seguimento ao seu pedido.</p>
+    <p>Obrigado/a por confiar na Alquimia 3zer0 e por fazer parte da nossa jornada de bem-estar.</p>
+    <p class="successSignature">Com carinho,<br><strong>Equipa Alquimia 3zer0</strong></p>
+    <div class="orderCode" id="orderCode"></div>
+    <p class="successPending"><strong>Estado: PENDENTE — aguarda validação do pagamento</strong></p>
+    <button type="button" class="addbtn successBackBtn" id="finishCheckout">← Voltar ao menu inicial</button>
+   </div>
+  </div>
  </div>
 </div>
 
@@ -427,7 +505,7 @@ function selectedDelivery(){return checkoutForm.querySelector('input[name="fulfi
 function selectedPayment(){return checkoutForm.querySelector('input[name="paymentMethod"]:checked')?.value||""}
 function updatePaymentInstructions(){const method=selectedPayment();if(!method){paymentInstructions.hidden=true;return}paymentInstructions.hidden=false;document.getElementById("paymentTitle").textContent=method==="mpesa"?"PAGAR POR M-PESA":"PAGAR POR e-MOLA";document.getElementById("paymentNumber").textContent=PAYMENT_CONTACTS[method];updateCheckoutSummary()}
 function updateCheckoutSummary(){const summary=document.getElementById("checkoutSummary");summary.innerHTML=cart.map(i=>`<div class="checkoutTotal"><span>${escapeHTML(i.name)} × ${i.qty}</span><strong>${money(i.price*i.qty)}</strong></div>`).join("");const sub=cartSubtotal(),fee=selectedDelivery(),total=sub+fee;document.getElementById("checkoutSubtotal").textContent=money(sub);document.getElementById("checkoutDelivery").textContent=money(fee);document.getElementById("checkoutGrandTotal").textContent=money(total);}
-function openCheckout(){if(!cart.length){showToast("Adicione produtos antes de continuar.");return}document.getElementById("cartDrawer").classList.remove("open");checkoutForm.reset();document.querySelector('input[name="fulfilment"][value="pickup"]').checked=true;paymentInstructions.hidden=true;document.getElementById("checkoutFormContent").style.display="block";document.getElementById("successOrder").classList.remove("show");updateCheckoutSummary();checkoutOverlay.classList.add("open");document.body.classList.add("lock")}
+function openCheckout(){if(!cart.length){showToast("Adicione produtos antes de continuar.");return}document.getElementById("cartDrawer").classList.remove("open");checkoutForm.reset();document.querySelector('input[name="fulfilment"][value="pickup"]').checked=true;paymentInstructions.hidden=true;document.getElementById("checkoutFormContent").style.display="block";document.getElementById("successOrder").classList.remove("show");document.getElementById("orderCode").textContent="";document.getElementById("successCustomerName").textContent="cliente";checkoutOverlay.classList.remove("success-mode");document.querySelector(".checkoutPanel").classList.remove("success-mode");updateCheckoutSummary();checkoutOverlay.classList.add("open");document.body.classList.add("lock")}
 function closeCheckout(){
  checkoutOverlay.classList.remove("open");
  if(cartBeforeDirectBuy){cart=cartBeforeDirectBuy;cartBeforeDirectBuy=null;renderCart()}
@@ -439,6 +517,42 @@ document.getElementById("backToCart").onclick=()=>{closeCheckout();document.getE
 checkoutForm.querySelectorAll('input[name="paymentMethod"]').forEach(x=>x.addEventListener("change",updatePaymentInstructions));
 checkoutForm.querySelectorAll('input[name="fulfilment"]').forEach(x=>x.addEventListener("change",updateCheckoutSummary));
 document.getElementById("copyPaymentNumber").onclick=async()=>{const n=document.getElementById("paymentNumber").textContent;try{await navigator.clipboard.writeText(n);showToast("Número copiado ✓")}catch(e){const t=document.createElement("textarea");t.value=n;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();showToast("Número copiado ✓")}};
+
+function cleanPaymentProof(value) {
+  return String(value || "")
+    .replace(/\s+e\s+a\s+taxa\s+foi\s+de\s+\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/\bTaxa\s*:\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/O\s+saldo\s+da\s+tua\s+conta\s+(?:e|é)\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/O\s+teu\s+novo\s+saldo\s+M-Pesa\s+e\s+de\s*\d+(?:[.,]\d{1,2})?\s*MT\.?/gi, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.!?])/g, "$1")
+    .trim();
+}
+
+const paymentSmsField = document.getElementById("paymentSms");
+paymentSmsField.addEventListener("paste", () => {
+  setTimeout(() => {
+    paymentSmsField.value = cleanPaymentProof(paymentSmsField.value);
+  }, 0);
+});
+
+
+const proofWarning = document.getElementById("paymentProofWarning");
+const closeProofWarning = () => { proofWarning.hidden = true; };
+document.getElementById("closePaymentProofWarning").addEventListener("click", closeProofWarning);
+proofWarning.addEventListener("click", event => {
+  if (event.target === proofWarning) closeProofWarning();
+});
+
+function paymentProofIsComplete(method, value) {
+  const text = String(value || "");
+  const hasAmount = /Transferiste\s+\d+(?:[.,]\d{1,2})?\s*MT/i.test(text);
+  const hasIdentifier = method === "emola"
+    ? /ID\s+da\s+transa(?:c|ç)(?:a|ã)o\s+[A-Z0-9.]+/i.test(text)
+    : /Confirmado\s+[A-Z0-9]+/i.test(text);
+  return hasAmount && hasIdentifier;
+}
+
 checkoutForm.addEventListener("submit", async e => {
   e.preventDefault();
 
@@ -453,9 +567,16 @@ checkoutForm.addEventListener("submit", async e => {
     return;
   }
 
-  const sms = document.getElementById("paymentSms").value.trim();
+  const sms = cleanPaymentProof(document.getElementById("paymentSms").value);
+  document.getElementById("paymentSms").value = sms;
   if (sms.length < 15) {
     showToast("Cole o SMS completo de confirmação.");
+    document.getElementById("paymentSms").focus();
+    return;
+  }
+
+  if (!paymentProofIsComplete(method, sms)) {
+    proofWarning.hidden = false;
     document.getElementById("paymentSms").focus();
     return;
   }
@@ -497,6 +618,9 @@ checkoutForm.addEventListener("submit", async e => {
 
     document.getElementById("checkoutFormContent").style.display = "none";
     document.getElementById("orderCode").textContent = result.orderCode;
+    document.getElementById("successCustomerName").textContent = order.customerName || "cliente";
+    checkoutOverlay.classList.add("success-mode");
+    document.querySelector(".checkoutPanel").classList.add("success-mode");
     document.getElementById("successOrder").classList.add("show");
     showToast("Encomenda recebida. Aguarde a validação do pagamento.");
 
@@ -507,7 +631,7 @@ checkoutForm.addEventListener("submit", async e => {
   }
 });
 
-document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;cart=[];renderCart();checkoutOverlay.classList.remove("open");document.body.classList.remove("lock")};
+document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;cart=[];renderCart();checkoutOverlay.classList.remove("open","success-mode");document.querySelector(".checkoutPanel").classList.remove("success-mode");document.body.classList.remove("lock");document.getElementById("inicio").scrollIntoView({behavior:"smooth",block:"start"})};
 
 </script>
 

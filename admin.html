@@ -838,6 +838,230 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
   let adminShellReady=false;
   const adminViews=["home","sales","staff","catalog","goals","reports","security"];
 
+
+  // PAGINAÇÃO UNIVERSAL E DETALHES INDIVIDUAIS
+  const adminListPageSize = 10;
+  const adminListPages = Object.create(null);
+
+  const adminListDefinitions = [
+    ["ordersList", "Encomendas"],
+    ["historyList", "Operações do histórico"],
+    ["catalogProducts", "Produtos"],
+    ["catalogCategories", "Categorias"],
+    ["staffList", "Funcionários"],
+    ["goalsList", "Metas comerciais"],
+    ["securityList", "Eventos de segurança"],
+    ["reportOrders", "Encomendas aprovadas"]
+  ];
+
+  function adminListPageState(key){
+    if(!adminListPages[key])adminListPages[key]={page:1};
+    return adminListPages[key];
+  }
+
+  function applyAdminPagination(target,key,label){
+    if(!target)return;
+
+    const entries=Array.from(target.children).filter(item=>
+      !item.classList.contains("admin-empty") &&
+      !item.classList.contains("empty") &&
+      !item.classList.contains("admin-pagination-empty")
+    );
+
+    let nav=document.getElementById("adminPagination-"+key);
+
+    if(entries.length<=adminListPageSize){
+      entries.forEach(item=>item.style.display="");
+      if(nav)nav.remove();
+      adminListPageState(key).page=1;
+      return;
+    }
+
+    const state=adminListPageState(key);
+    const totalPages=Math.ceil(entries.length/adminListPageSize);
+    state.page=Math.max(1,Math.min(state.page,totalPages));
+
+    const start=(state.page-1)*adminListPageSize;
+    const end=start+adminListPageSize;
+
+    entries.forEach((item,index)=>{
+      item.style.display=(index>=start&&index<end)?"":"none";
+    });
+
+    if(!nav){
+      nav=document.createElement("div");
+      nav.id="adminPagination-"+key;
+      nav.className="admin-pagination";
+      nav.setAttribute("aria-label","Paginação de "+label);
+      target.insertAdjacentElement("afterend",nav);
+    }
+
+    nav.innerHTML=
+      '<button type="button" class="secondary" data-admin-page="'+key+'" data-page="'+(state.page-1)+'" '+(state.page===1?"disabled":"")+' aria-label="Página anterior">‹ Anterior</button>'+
+      '<span>Página <strong>'+state.page+'</strong> de <strong>'+totalPages+'</strong> · '+entries.length+' registos</span>'+
+      '<button type="button" class="secondary" data-admin-page="'+key+'" data-page="'+(state.page+1)+'" '+(state.page===totalPages?"disabled":"")+' aria-label="Página seguinte">Seguinte ›</button>';
+  }
+
+  function openAdminRecordDetail(item,label){
+    let overlay=document.getElementById("adminRecordDetail");
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.id="adminRecordDetail";
+      overlay.className="admin-detail-overlay";
+      overlay.innerHTML=
+        '<section class="admin-detail-card" role="dialog" aria-modal="true" aria-labelledby="adminDetailTitle">'+
+          '<div class="admin-detail-header">'+
+            '<div><div class="admin-muted">ADMINISTRAÇÃO ALQUIMIA 3ZER0</div><h2 id="adminDetailTitle">Detalhes do registo</h2></div>'+
+            '<button type="button" class="secondary admin-detail-close" data-admin-detail-close aria-label="Fechar">×</button>'+
+          '</div>'+
+          '<div id="adminDetailContent"></div>'+
+          '<div class="admin-detail-footer"><button type="button" class="secondary" data-admin-detail-close>← Voltar à lista</button></div>'+
+        '</section>';
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener("click",event=>{
+        if(event.target===overlay||event.target.closest("[data-admin-detail-close]")){
+          overlay.classList.remove("visible");
+          document.body.classList.remove("admin-detail-open");
+        }
+      });
+    }
+
+    const clone=item.cloneNode(true);
+    clone.style.display="";
+    clone.querySelectorAll("button").forEach(button=>button.remove());
+    clone.querySelectorAll("input,select,textarea").forEach(input=>{
+      const wrapper=document.createElement("div");
+      wrapper.className="admin-detail-field";
+      wrapper.textContent=input.type==="checkbox"
+        ?(input.checked?"Sim":"Não")
+        :(input.value||"—");
+      input.replaceWith(wrapper);
+    });
+
+    document.getElementById("adminDetailTitle").textContent="Detalhes: "+label;
+    document.getElementById("adminDetailContent").replaceChildren(clone);
+    overlay.classList.add("visible");
+    document.body.classList.add("admin-detail-open");
+  }
+
+  function installAdminListEnhancements(){
+    if(window.alquimiaAdminListEnhancementsInstalled)return;
+    window.alquimiaAdminListEnhancementsInstalled=true;
+
+    if(!document.getElementById("adminListEnhancementStyles")){
+      const style=document.createElement("style");
+      style.id="adminListEnhancementStyles";
+      style.textContent=`
+        .admin-pagination{
+          display:flex;align-items:center;justify-content:center;
+          flex-wrap:wrap;gap:12px;padding:16px 8px;margin:12px 0;
+          border-top:1px solid rgba(100,130,110,.18);
+          color:inherit;font-size:13px;text-align:center
+        }
+        .admin-pagination button{min-height:38px}
+        .admin-pagination button:disabled{opacity:.4;cursor:not-allowed}
+        .admin-detail-overlay{
+          display:none;position:fixed;inset:0;z-index:99999;
+          background:rgba(8,24,15,.76);padding:16px;
+          overflow-y:auto;align-items:flex-start;justify-content:center
+        }
+        .admin-detail-overlay.visible{display:flex}
+        .admin-detail-card{
+          width:min(760px,100%);margin:auto;background:#fff;color:#193326;
+          border-radius:18px;padding:20px;
+          box-shadow:0 20px 70px rgba(0,0,0,.28)
+        }
+        .admin-detail-header{
+          display:flex;align-items:center;justify-content:space-between;
+          gap:12px;margin-bottom:18px;border-bottom:1px solid #e5eee7;
+          padding-bottom:12px
+        }
+        .admin-detail-header h2{margin:5px 0 0;font-size:20px}
+        .admin-detail-close{font-size:24px;min-width:42px;min-height:42px}
+        .admin-detail-footer{
+          display:flex;justify-content:flex-start;margin-top:20px;
+          padding-top:14px;border-top:1px solid #e5eee7
+        }
+        .admin-detail-field{padding:8px;margin:5px 0;background:#f3f7f3;border-radius:8px}
+        body.admin-detail-open{overflow:hidden}
+        #adminDetailContent article,#adminDetailContent .history-entry,
+        #adminDetailContent .staff-card{margin:0 0 10px}
+        @media(max-width:520px){
+          .admin-pagination{gap:7px}
+          .admin-pagination span{width:100%;order:-1}
+          .admin-detail-card{padding:14px}
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const observers=[];
+
+    function observeList(target,key,label){
+      if(!target)return;
+      const update=()=>applyAdminPagination(target,key,label);
+      update();
+
+      const observer=new MutationObserver(update);
+      observer.observe(target,{childList:true});
+      observers.push(observer);
+    }
+
+    adminListDefinitions.forEach(([id,label])=>{
+      const target=document.getElementById(id);
+      if(target)observeList(target,id,label);
+    });
+
+    // O relatório cria a lista de encomendas depois de carregar os dados.
+    const reports=document.getElementById("reportResults");
+    if(reports){
+      const reportObserver=new MutationObserver(()=>{
+        const target=document.getElementById("reportOrders");
+        if(target&&!target.dataset.adminPaginationObserved){
+          target.dataset.adminPaginationObserved="true";
+          observeList(target,"reportOrders","Encomendas aprovadas");
+        }
+      });
+      reportObserver.observe(reports,{childList:true});
+      observers.push(reportObserver);
+    }
+
+    document.addEventListener("click",event=>{
+      const pageButton=event.target.closest("[data-admin-page]");
+      if(pageButton){
+        const key=pageButton.dataset.adminPage;
+        const next=Number(pageButton.dataset.page);
+        if(!Number.isFinite(next)||next<1)return;
+        adminListPageState(key).page=next;
+
+        const definition=adminListDefinitions.find(item=>item[0]===key);
+        let target=document.getElementById(key);
+        if(!target&&key==="reportOrders")target=document.getElementById("reportOrders");
+        if(target)applyAdminPagination(
+          target,key,definition?definition[1]:"Encomendas aprovadas"
+        );
+        return;
+      }
+
+      if(event.target.closest("button,input,select,textarea,a,label,[data-view]"))return;
+
+      for(const [id,label] of adminListDefinitions){
+        const target=document.getElementById(id);
+        if(!target||!target.contains(event.target))continue;
+
+        const item=Array.from(target.children).find(child=>
+          child===event.target||child.contains(event.target)
+        );
+        if(!item||item.style.display==="none")return;
+        if(item.classList.contains("empty")||item.classList.contains("admin-empty"))return;
+
+        openAdminRecordDetail(item,label);
+        return;
+      }
+    });
+  }
+
   function initAlquimiaAdminShell(){
     if(adminShellReady)return;
     const dashboard=$("dashboard");
@@ -977,6 +1201,7 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
     $("reportStart").value=start;$("reportEnd").value=end;
     $("goalStart").value=end;$("goalEnd").value=end;
     adminShellReady=true;
+    installAdminListEnhancements();
   }
 
   function setHistoryVisibility(visible){
