@@ -45,6 +45,22 @@ button:disabled{opacity:.6}
 .history-reason{margin-top:8px;padding:9px;background:#fff7ed;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
 .history-divider{border:0;border-top:1px solid var(--line);margin:24px 0}
 @media(max-width:520px){.history-tools{grid-template-columns:1fr}}
+.catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.catalog-grid .full{grid-column:1/-1}
+.catalog-grid input,.catalog-grid select,.catalog-grid textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:14px Arial;background:white}
+.catalog-grid textarea{min-height:85px;resize:vertical}
+.catalog-product{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.catalog-product img{width:76px;height:76px;object-fit:cover;border-radius:10px;background:#edf3e7}
+.catalog-product-info{flex:1;min-width:0;font-size:13px;line-height:1.6}
+.catalog-product-info strong{display:block;color:var(--green)}
+.catalog-product .actions{margin-top:7px}
+.catalog-preview{width:110px;height:110px;object-fit:cover;border-radius:12px;background:#edf3e7;display:none;margin-top:10px}
+.catalog-checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
+.catalog-checks label{display:flex;align-items:center;gap:7px;margin:0}
+.catalog-checks input{width:auto}
+.catalog-section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+@media(max-width:520px){.catalog-grid{grid-template-columns:1fr}.catalog-grid .full{grid-column:auto}.catalog-product{align-items:flex-start}.catalog-product img{width:65px;height:65px}}
+
 </style>
 </head>
 <body>
@@ -76,6 +92,96 @@ button:disabled{opacity:.6}
         <button class="secondary" id="logoutButton">Terminar sessão</button>
       </div>
     </div>
+
+    <section class="panel hidden" id="catalogPanel">
+      <div class="topline">
+        <h2>Gestão do catálogo</h2>
+        <button class="secondary" id="catalogRefresh" type="button">Actualizar catálogo</button>
+      </div>
+      <div id="catalogMessage" class="meta" aria-live="polite"></div>
+
+      <div class="catalog-section">
+        <h2>Produtos</h2>
+        <form id="productForm">
+          <input type="hidden" id="productImageUrl">
+          <div class="catalog-grid">
+            <div>
+              <label for="productId">ID do produto (vazio para novo)</label>
+              <input id="productId" type="number" min="1" placeholder="Automático">
+            </div>
+            <div>
+              <label for="productName">Nome do produto</label>
+              <input id="productName" maxlength="120" required>
+            </div>
+            <div>
+              <label for="productSlug">Identificador (slug)</label>
+              <input id="productSlug" maxlength="120" placeholder="ex: bowl-verde" required>
+            </div>
+            <div>
+              <label for="productCategory">Categoria</label>
+              <select id="productCategory" required></select>
+            </div>
+            <div>
+              <label for="productPrice">Preço (MT)</label>
+              <input id="productPrice" type="number" min="0" step="0.01" required>
+            </div>
+            <div>
+              <label for="productEmoji">Emoji alternativo</label>
+              <input id="productEmoji" maxlength="20" value="🍽️">
+            </div>
+            <div class="full">
+              <label for="productDescription">Descrição</label>
+              <textarea id="productDescription" maxlength="2000"></textarea>
+            </div>
+            <div class="full">
+              <label for="productTags">Etiquetas (separadas por vírgulas)</label>
+              <input id="productTags" placeholder="Natural, Mais pedido">
+            </div>
+            <div>
+              <label for="productSort">Ordem de apresentação</label>
+              <input id="productSort" type="number" min="0" value="0">
+            </div>
+            <div>
+              <label for="productImage">Fotografia (JPEG, PNG ou WebP; máximo 5 MB)</label>
+              <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <img id="productPreview" class="catalog-preview" alt="Pré-visualização">
+            </div>
+          </div>
+          <div class="catalog-checks">
+            <label><input id="productPopular" type="checkbox"> Mais pedido</label>
+            <label><input id="productAvailable" type="checkbox" checked> Disponível</label>
+          </div>
+          <div class="actions">
+            <button type="submit" id="productSaveButton">Guardar produto</button>
+            <button type="button" class="secondary" id="productClearButton">Limpar formulário</button>
+          </div>
+        </form>
+        <div id="catalogProducts"></div>
+      </div>
+
+      <div class="catalog-section">
+        <h2>Categorias</h2>
+        <form id="categoryForm">
+          <div class="catalog-grid">
+            <div>
+              <label for="categorySlug">Identificador</label>
+              <input id="categorySlug" maxlength="80" placeholder="ex: sumos-naturais" required>
+            </div>
+            <div>
+              <label for="categoryName">Nome da categoria</label>
+              <input id="categoryName" maxlength="80" required>
+            </div>
+            <div>
+              <label for="categorySort">Ordem</label>
+              <input id="categorySort" type="number" min="0" value="0">
+            </div>
+          </div>
+          <button type="submit" style="margin-top:12px">Criar categoria</button>
+        </form>
+        <div id="catalogCategories" class="meta"></div>
+      </div>
+    </section>
+
     <div class="panel">
       <div class="topline">
         <h2>Encomendas</h2>
@@ -358,6 +464,254 @@ button:disabled{opacity:.6}
     );
   });
 
+
+  let catalogProducts=[];
+  let catalogCategories=[];
+  let previewObjectUrl="";
+
+  function catalogMessage(text,isError){
+    const el=$("catalogMessage");
+    el.textContent=text;
+    el.className=isError?"message error":"message";
+  }
+
+  function clearProductForm(){
+    $("productForm").reset();
+    $("productId").value="";
+    $("productImageUrl").value="";
+    $("productEmoji").value="🍽️";
+    $("productSort").value="0";
+    $("productAvailable").checked=true;
+    $("productPreview").removeAttribute("src");
+    $("productPreview").style.display="none";
+    $("productImage").value="";
+    if(previewObjectUrl){
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl="";
+    }
+  }
+
+  function renderCatalog(){
+    $("productCategory").innerHTML=catalogCategories
+      .filter(c=>c.active)
+      .map(c=>'<option value="'+escapeHTML(c.slug)+'">'+escapeHTML(c.name)+'</option>')
+      .join("");
+
+    $("catalogCategories").innerHTML=catalogCategories.length
+      ?catalogCategories.map(c=>
+        '<div class="status">'+escapeHTML(c.name)+
+        (c.active?" · Activa":" · Inactiva")+'</div>'
+      ).join("")
+      :"Ainda não existem categorias.";
+
+    $("catalogProducts").innerHTML=catalogProducts.length
+      ?catalogProducts.map(p=>{
+        const image=p.image_url
+          ?'<img src="'+escapeHTML(p.image_url)+'" alt="">'
+          :'<img src="" alt="Sem fotografia">';
+        return '<article class="catalog-product">'+image+
+          '<div class="catalog-product-info"><strong>'+escapeHTML(p.name)+'</strong>'+
+          escapeHTML(p.category_slug)+' · '+escapeHTML(p.price)+' MT<br>'+
+          (p.available?"Disponível":"Indisponível")+
+          '<div class="actions">'+
+          '<button type="button" class="secondary" data-product-edit="'+escapeHTML(p.id)+'">Editar</button>'+
+          '<button type="button" class="secondary" data-product-availability="'+escapeHTML(p.id)+'" data-available="'+(!p.available)+'">'+
+          (p.available?"Desactivar":"Activar")+'</button></div></div></article>';
+      }).join("")
+      :'<div class="empty">Ainda não existem produtos.</div>';
+  }
+
+  async function loadCatalogAdmin(){
+    catalogMessage("A carregar produtos e categorias...");
+    try{
+      const results=await Promise.all([
+        api("/api/catalog-admin?action=products"),
+        api("/api/catalog-admin?action=categories")
+      ]);
+      catalogProducts=Array.isArray(results[0].products)?results[0].products:[];
+      catalogCategories=Array.isArray(results[1].categories)?results[1].categories:[];
+      renderCatalog();
+      catalogMessage(catalogProducts.length+" produto(s) e "+
+        catalogCategories.length+" categoria(s) carregados.");
+    }catch(error){
+      catalogMessage(error.message,true);
+    }
+  }
+
+  async function uploadProductImage(file){
+    if(!file) return "";
+    const allowed=["image/jpeg","image/png","image/webp"];
+    if(!allowed.includes(file.type)){
+      throw new Error("Formato inválido. Escolhe JPEG, PNG ou WebP.");
+    }
+    if(file.size>5*1024*1024){
+      throw new Error("A imagem ultrapassa o limite de 5 MB.");
+    }
+
+    catalogMessage("A preparar o carregamento da fotografia...");
+    const signed=await api("/api/catalog-admin",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"create_upload",
+        content_type:file.type
+      })
+    });
+
+    if(!signed.upload_url||!signed.public_url){
+      throw new Error("O servidor não devolveu os endereços de carregamento.");
+    }
+
+    catalogMessage("A enviar a fotografia para o Storage...");
+    const response=await fetch(signed.upload_url,{
+      method:"PUT",
+      headers:{"Content-Type":file.type},
+      body:file
+    });
+    if(!response.ok){
+      const detail=await response.text().catch(()=>"");
+      throw new Error("Falha no upload da fotografia ("+response.status+"). "+
+        detail.slice(0,180));
+    }
+    return signed.public_url;
+  }
+
+  $("productImage").addEventListener("change",()=>{
+    const file=$("productImage").files[0];
+    if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl="";
+    if(!file){
+      $("productPreview").style.display="none";
+      return;
+    }
+    previewObjectUrl=URL.createObjectURL(file);
+    $("productPreview").src=previewObjectUrl;
+    $("productPreview").style.display="block";
+  });
+
+  $("productClearButton").addEventListener("click",clearProductForm);
+  $("catalogRefresh").addEventListener("click",loadCatalogAdmin);
+
+  $("catalogProducts").addEventListener("click",async event=>{
+    const edit=event.target.closest("[data-product-edit]");
+    const toggle=event.target.closest("[data-product-availability]");
+
+    if(edit){
+      const product=catalogProducts.find(p=>String(p.id)===edit.dataset.productEdit);
+      if(!product) return;
+      $("productId").value=product.id;
+      $("productName").value=product.name||"";
+      $("productSlug").value=product.slug||"";
+      $("productCategory").value=product.category_slug||"";
+      $("productPrice").value=product.price;
+      $("productEmoji").value=product.emoji||"🍽️";
+      $("productDescription").value=product.description||"";
+      $("productTags").value=Array.isArray(product.tags)?product.tags.join(", "):"";
+      $("productSort").value=product.sort_order||0;
+      $("productPopular").checked=product.popular===true;
+      $("productAvailable").checked=product.available===true;
+      $("productImageUrl").value=product.image_url||"";
+      $("productPreview").src=product.image_url||"";
+      $("productPreview").style.display=product.image_url?"block":"none";
+      $("productImage").value="";
+      $("productForm").scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+
+    if(toggle){
+      toggle.disabled=true;
+      try{
+        await api("/api/catalog-admin",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            action:"set_availability",
+            id:Number(toggle.dataset.productAvailability),
+            available:toggle.dataset.available==="true"
+          })
+        });
+        await loadCatalogAdmin();
+      }catch(error){
+        catalogMessage(error.message,true);
+        toggle.disabled=false;
+      }
+    }
+  });
+
+  $("productForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=$("productSaveButton");
+    button.disabled=true;
+    try{
+      const existingId=$("productId").value.trim();
+      const id=existingId
+        ?Number(existingId)
+        :Math.max(0,...catalogProducts.map(p=>Number(p.id)||0))+1;
+
+      let imageUrl=$("productImageUrl").value||null;
+      const file=$("productImage").files[0];
+      if(file) imageUrl=await uploadProductImage(file);
+
+      const payload={
+        action:"save_product",
+        update:Boolean(existingId),
+        id,
+        name:$("productName").value.trim(),
+        slug:$("productSlug").value.trim().toLowerCase(),
+        category_slug:$("productCategory").value,
+        description:$("productDescription").value.trim(),
+        price:Number($("productPrice").value),
+        image_url:imageUrl,
+        emoji:$("productEmoji").value.trim()||"🍽️",
+        tags:$("productTags").value.split(",").map(x=>x.trim()).filter(Boolean),
+        popular:$("productPopular").checked,
+        available:$("productAvailable").checked,
+        sort_order:Number($("productSort").value)
+      };
+
+      await api("/api/catalog-admin",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      clearProductForm();
+      await loadCatalogAdmin();
+      catalogMessage("Produto guardado com sucesso.");
+    }catch(error){
+      catalogMessage(error.message,true);
+    }finally{
+      button.disabled=false;
+    }
+  });
+
+  $("categoryForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=$("categoryForm").querySelector("button");
+    button.disabled=true;
+    try{
+      await api("/api/catalog-admin",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"save_category",
+          update:false,
+          slug:$("categorySlug").value.trim().toLowerCase(),
+          name:$("categoryName").value.trim(),
+          sort_order:Number($("categorySort").value),
+          active:true
+        })
+      });
+      $("categoryForm").reset();
+      $("categorySort").value="0";
+      await loadCatalogAdmin();
+      catalogMessage("Categoria criada com sucesso.");
+    }catch(error){
+      catalogMessage(error.message,true);
+    }finally{
+      button.disabled=false;
+    }
+  });
+
   function logout(){
     token="";
     sessionStorage.removeItem("alquimia_admin_token");
@@ -370,6 +724,9 @@ button:disabled{opacity:.6}
     try{
       const data=await api("/api/admin?action=me");
       $("identity").textContent=(data.user.email||"Conta autorizada")+" · Perfil: "+data.role;
+      const isManager=data.role==="manager";
+      $("catalogPanel").classList.toggle("hidden",!isManager);
+      if(isManager) await loadCatalogAdmin();
       $("loginPanel").classList.add("hidden");
       $("dashboard").classList.remove("hidden");
       await loadOrders();

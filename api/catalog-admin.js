@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const PUBLIC_KEY = process.env.SUPABASE_ANON_KEY;
 const SECRET_KEY =
@@ -167,6 +168,87 @@ module.exports = async function handler(req, res) {
         : (req.body || {});
 
     const action = String(body.action || "");
+
+
+    if (action === "create_upload") {
+      const contentType = String(body.content_type || "").toLowerCase();
+
+      const extensions = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      };
+
+      if (!extensions[contentType]) {
+        return reply(res, 400, {
+          error: "Formato inválido. Utiliza JPEG, PNG ou WebP."
+        });
+      }
+
+      const filename =
+        Date.now() + "-" +
+        crypto.randomBytes(8).toString("hex") +
+        "." + extensions[contentType];
+
+      const filePath = "products/" + filename;
+      const encodedPath = filePath
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+
+      const storageResponse = await fetch(
+        baseUrl +
+          "/storage/v1/object/upload/sign/alquimia-produtos/" +
+          encodedPath,
+        {
+          method: "POST",
+          headers: {
+            apikey: SECRET_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({})
+        }
+      );
+
+      const storageText = await storageResponse.text();
+      let storageData = {};
+
+      try {
+        storageData = storageText ? JSON.parse(storageText) : {};
+      } catch {
+        storageData = {};
+      }
+
+      if (!storageResponse.ok || !storageData.url) {
+        console.error("Storage upload URL error:", storageData);
+        return reply(res, 502, {
+          error: "Não foi possível preparar o carregamento da imagem."
+        });
+      }
+
+      const signedUrl = new URL(
+        baseUrl + "/storage/v1" + storageData.url
+      );
+
+      if (!signedUrl.searchParams.get("token")) {
+        return reply(res, 502, {
+          error: "O Supabase não devolveu um token de carregamento válido."
+        });
+      }
+
+      const publicUrl =
+        baseUrl +
+        "/storage/v1/object/public/alquimia-produtos/" +
+        encodedPath;
+
+      return reply(res, 200, {
+        success: true,
+        path: filePath,
+        upload_url: signedUrl.toString(),
+        public_url: publicUrl,
+        content_type: contentType
+      });
+    }
 
     if (action === "save_category") {
       const slug = String(body.slug || "").trim().toLowerCase();
