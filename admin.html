@@ -62,6 +62,48 @@ button:disabled{opacity:.6}
 @media(max-width:520px){.catalog-grid{grid-template-columns:1fr}.catalog-grid .full{grid-column:auto}.catalog-product{align-items:flex-start}.catalog-product img{width:65px;height:65px}}
 
 </style>
+
+<style id="alquimia-admin-premium">
+:root{--admin-shadow:0 14px 38px rgba(24,65,39,.09)}
+body{background:radial-gradient(circle at 8% 0%,#e8f3dc 0,transparent 34%),#f4f7f0}
+header{background:linear-gradient(118deg,#123e2b,#286a3e 65%,#4c8650);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff22;border-radius:50%;right:-65px;top:-125px;box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff07}
+.panel,.admin-card{box-shadow:var(--admin-shadow);transition:transform .22s ease,box-shadow .22s ease}
+.panel{animation:adminRise .4s ease both}
+@keyframes adminRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#adminNavigation{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px;padding:12px;background:#ffffffdf;border:1px solid var(--line);border-radius:16px;box-shadow:var(--admin-shadow)}
+#adminNavigation button{width:auto;margin:0;padding:11px 14px;background:#edf4e8;color:#245b35;border:1px solid #dce8d5}
+#adminNavigation button.active{background:var(--green);color:white;border-color:var(--green)}
+.admin-view{animation:adminRise .3s ease both}
+.admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.admin-kpi{background:linear-gradient(145deg,#fff,#f7fbf3);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.admin-kpi small{display:block;color:var(--muted);font-size:12px}
+.admin-kpi strong{display:block;color:var(--green);font-size:clamp(21px,4vw,29px);margin-top:7px;overflow-wrap:anywhere}
+.admin-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-card,.staff-card,.security-entry{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}
+.admin-card h3{margin:0 0 12px;color:var(--green);font-size:15px}
+.admin-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0;font-size:12px}
+.admin-bar{height:9px;background:#edf2e9;border-radius:20px;overflow:hidden;margin-top:5px}
+.admin-bar span{display:block;height:100%;background:linear-gradient(90deg,#75a94b,#b5d96b);border-radius:20px}
+.admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-form-grid .full{grid-column:1/-1}
+.admin-form-grid label{margin:4px 0}
+.admin-form-grid input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px}
+.admin-checks{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.admin-checks label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+.admin-checks input{width:auto}
+.staff-card,.security-entry{margin-top:10px}
+.staff-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.staff-head strong{color:var(--green)}
+.staff-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.staff-actions button{width:auto;padding:9px 11px;font-size:12px}
+.staff-actions .danger{background:#a23827}
+.admin-muted{color:var(--muted);font-size:12px;line-height:1.6}
+.admin-empty{padding:17px;background:#f6f9f3;border-radius:12px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-two{grid-template-columns:1fr}}
+@media(max-width:520px){#adminNavigation{display:grid;grid-template-columns:1fr 1fr}#adminNavigation button{width:100%;padding:10px 6px;font-size:12px}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .full{grid-column:auto}.admin-kpi{padding:12px}}
+@media(prefers-reduced-motion:reduce){.panel,.admin-view{animation:none!important}*,*:before,*:after{transition:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -73,8 +115,8 @@ button:disabled{opacity:.6}
     <h2>Iniciar sessão</h2>
     <p class="meta">Entre com a sua conta autorizada pela administração.</p>
     <form id="loginForm">
-      <label for="email">E-mail</label>
-      <input id="email" type="email" autocomplete="username" required>
+      <label for="email">Nome completo do funcionário ou e-mail do gestor</label>
+      <input id="email" type="text" autocomplete="username" required>
       <label for="password">Palavra-passe</label>
       <input id="password" type="password" autocomplete="current-password" required>
       <button class="primary" id="loginButton" type="submit">Entrar na administração</button>
@@ -258,22 +300,19 @@ button:disabled{opacity:.6}
         let actionButtons="";
 
         if(paymentStatus==="PENDING"){
-          actionButtons=`
-            <div class="actions">
-              <button class="success" data-order-action="APPROVE_PAYMENT" data-order-id="${escapeHTML(order.id)}">Aprovar pagamento</button>
-              <button class="danger" data-order-action="REJECT_PAYMENT" data-order-id="${escapeHTML(order.id)}">Rejeitar pagamento</button>
-            </div>`;
+          const buttons=[];
+          if(currentAdminRole==="manager"||currentPermissions.approve_payment===true){
+            buttons.push('<button class="success" data-order-action="APPROVE_PAYMENT" data-order-id="'+escapeHTML(order.id)+'">Aprovar pagamento</button>');
+          }
+          if(currentAdminRole==="manager"||currentPermissions.reject_payment===true){
+            buttons.push('<button class="danger" data-order-action="REJECT_PAYMENT" data-order-id="'+escapeHTML(order.id)+'">Rejeitar pagamento</button>');
+          }
+          if(buttons.length)actionButtons='<div class="actions">'+buttons.join("")+'</div>';
         }else if(paymentStatus==="APPROVED" && orderStatus==="PROCESSING"){
-          if(order.fulfilment==="delivery"){
-            actionButtons=`
-              <div class="actions">
-                <button class="success" data-order-action="MARK_DELIVERED" data-order-id="${escapeHTML(order.id)}">Marcar como entregue</button>
-              </div>`;
-          }else if(order.fulfilment==="pickup"){
-            actionButtons=`
-              <div class="actions">
-                <button class="success" data-order-action="MARK_PICKED_UP" data-order-id="${escapeHTML(order.id)}">Marcar como levantada</button>
-              </div>`;
+          if(order.fulfilment==="delivery"&&(currentAdminRole==="manager"||currentPermissions.mark_delivered===true)){
+            actionButtons='<div class="actions"><button class="success" data-order-action="MARK_DELIVERED" data-order-id="'+escapeHTML(order.id)+'">Marcar como entregue</button></div>';
+          }else if(order.fulfilment==="pickup"&&(currentAdminRole==="manager"||currentPermissions.mark_picked_up===true)){
+            actionButtons='<div class="actions"><button class="success" data-order-action="MARK_PICKED_UP" data-order-id="'+escapeHTML(order.id)+'">Marcar como levantada</button></div>';
           }
         }
 
@@ -341,6 +380,7 @@ button:disabled{opacity:.6}
       const details=entry.details||{};
       const searchable=[
         entry.order_code,
+        entry.actor_name,
         entry.actor_email,
         entry.action,
         JSON.stringify(details)
@@ -378,7 +418,7 @@ button:disabled{opacity:.6}
           <h3>${escapeHTML(historyActionLabel(entry.action))}</h3>
           <div class="meta">
             Encomenda: <strong>${escapeHTML(entry.order_code||"Sem código")}</strong><br>
-            Responsável: ${escapeHTML(entry.actor_email||"Conta não identificada")}<br>
+            Responsável: ${escapeHTML(entry.actor_name||entry.actor_email||"Conta não identificada")}<br>
             Data e hora: ${escapeHTML(date)}
             ${states.length?"<br>"+states.map(escapeHTML).join("<br>"):""}
           </div>
@@ -408,6 +448,17 @@ button:disabled{opacity:.6}
   }
 
   async function performOrderAction(orderId, action, button){
+    const requiredPermission={
+      APPROVE_PAYMENT:"approve_payment",
+      REJECT_PAYMENT:"reject_payment",
+      MARK_DELIVERED:"mark_delivered",
+      MARK_PICKED_UP:"mark_picked_up"
+    }[action];
+
+    if(currentAdminRole!=="manager"&&(!requiredPermission||currentPermissions[requiredPermission]!==true)){
+      alert("A sua conta não tem permissão para esta operação.");
+      return;
+    }
     let reason="";
 
     if(action==="REJECT_PAYMENT"){
@@ -721,21 +772,30 @@ button:disabled{opacity:.6}
   }
 
   async function openDashboard(){
-    try{
-      const data=await api("/api/admin?action=me");
-      $("identity").textContent=(data.user.email||"Conta autorizada")+" · Perfil: "+data.role;
-      const isManager=data.role==="manager";
-      $("catalogPanel").classList.toggle("hidden",!isManager);
-      if(isManager) await loadCatalogAdmin();
-      $("loginPanel").classList.add("hidden");
-      $("dashboard").classList.remove("hidden");
-      await loadOrders();
-      await loadHistory();
-    }catch(error){
-      logout();
-      message("loginMessage",error.message,true);
+  try{
+    const data=await api("/api/admin?action=me");
+    currentAdminRole=data.role||"staff";
+    currentPermissions=data.permissions||{};
+    const displayName=data.user.display_name||data.user.email||"Conta autorizada";
+    $("identity").textContent=displayName+" · Perfil: "+(currentAdminRole==="manager"?"Gestor":"Funcionário");
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    initAlquimiaAdminShell();
+    if(currentAdminRole==="manager"){
+      showAdminView("home");
+      await loadCatalogAdmin();
+      await loadManagerOverview();
+    }else{
+      showAdminView("sales");
+      setHistoryVisibility(!!currentPermissions.view_history);
     }
+    await loadOrders();
+    if(currentAdminRole==="manager"||currentPermissions.view_history) await loadHistory();
+  }catch(error){
+    logout();
+    message("loginMessage",error.message,true);
   }
+}
 
   $("loginForm").addEventListener("submit",async event=>{
     event.preventDefault();
@@ -771,6 +831,328 @@ button:disabled{opacity:.6}
   $("refreshHistoryButton").addEventListener("click",loadHistory);
   $("historyActionFilter").addEventListener("change",renderHistory);
   $("historySearch").addEventListener("input",renderHistory);
+
+
+  let currentAdminRole="";
+  let currentPermissions={};
+  let adminShellReady=false;
+  const adminViews=["home","sales","staff","catalog","goals","reports","security"];
+
+  function initAlquimiaAdminShell(){
+    if(adminShellReady)return;
+    const dashboard=$("dashboard");
+    const firstPanel=dashboard.firstElementChild;
+    const salesPanel=$("ordersList").closest(".panel");
+    const catalogPanel=$("catalogPanel");
+    const shell=document.createElement("div");
+    shell.id="adminPremiumShell";
+    shell.innerHTML=`
+      <nav id="adminNavigation" aria-label="Navegação administrativa">
+        <button type="button" data-view="home">Visão geral</button>
+        <button type="button" data-view="sales">Vendas</button>
+        <button type="button" data-view="staff">Funcionários</button>
+        <button type="button" data-view="catalog">Catálogo</button>
+        <button type="button" data-view="goals">Metas</button>
+        <button type="button" data-view="reports">Relatórios</button>
+        <button type="button" data-view="security">Segurança</button>
+      </nav>
+
+      <section id="adminView-home" class="admin-view">
+        <div class="panel">
+          <div class="topline">
+            <div><h2>Dashboard Geral</h2><div class="meta">Resumo das operações da Alquimia 3zer0</div></div>
+            <button type="button" class="secondary" id="overviewRefresh">Actualizar</button>
+          </div>
+          <div class="admin-grid">
+            <div class="admin-kpi"><small>Vendas aprovadas</small><strong id="overviewSales">—</strong></div>
+            <div class="admin-kpi"><small>Pagamentos aprovados</small><strong id="overviewOrders">—</strong></div>
+            <div class="admin-kpi"><small>Funcionários activos</small><strong id="overviewStaff">—</strong></div>
+            <div class="admin-kpi"><small>Meta em curso</small><strong id="overviewGoal">—</strong></div>
+          </div>
+          <div class="admin-two">
+            <div class="admin-card"><h3>Produtos mais vendidos</h3><div id="overviewProducts" class="admin-empty">A carregar dados reais…</div></div>
+            <div class="admin-card"><h3>Acesso rápido</h3>
+              <div class="staff-actions">
+                <button type="button" data-view="sales">Abrir vendas</button>
+                <button type="button" class="secondary" data-view="staff">Funcionários</button>
+                <button type="button" class="secondary" data-view="reports">Relatórios</button>
+                <button type="button" class="secondary" data-view="goals">Metas</button>
+              </div>
+              <p class="admin-muted">Os indicadores usam pagamentos aprovados e registos reais da administração.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="adminView-sales" class="admin-view hidden"></section>
+
+      <section id="adminView-staff" class="admin-view hidden">
+        <div class="panel">
+          <div class="topline"><div><h2>Gestão de Funcionários</h2><div class="meta">Contas individuais, permissões e estado de acesso</div></div><button type="button" class="secondary" id="staffRefresh">Actualizar</button></div>
+          <form id="staffCreateForm" class="admin-card">
+            <h3>Registar funcionário</h3>
+            <div class="admin-form-grid">
+              <div><label for="staffName">Nome completo</label><input id="staffName" required maxlength="100" autocomplete="off"></div>
+              <div><label for="staffPassword">Senha inicial</label><input id="staffPassword" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></div>
+              <div class="full"><div class="admin-muted">Permissões desta conta</div>
+                <div class="admin-checks">
+                  <label><input type="checkbox" name="staffPerm" value="approve_payment" checked> Aprovar pagamentos</label>
+                  <label><input type="checkbox" name="staffPerm" value="reject_payment" checked> Rejeitar pagamentos</label>
+                  <label><input type="checkbox" name="staffPerm" value="mark_delivered" checked> Confirmar entrega</label>
+                  <label><input type="checkbox" name="staffPerm" value="mark_picked_up" checked> Confirmar levantamento</label>
+                  <label><input type="checkbox" name="staffPerm" value="view_history" checked> Ver histórico</label>
+                </div>
+              </div>
+              <div class="full"><button type="submit">Criar conta de funcionário</button><div id="staffMessage" class="meta" aria-live="polite"></div></div>
+            </div>
+          </form>
+          <div class="catalog-section"><h3>Contas registadas</h3><div id="staffList" class="empty">A carregar funcionários…</div></div>
+        </div>
+      </section>
+
+      <section id="adminView-catalog" class="admin-view hidden"></section>
+
+      <section id="adminView-goals" class="admin-view hidden">
+        <div class="panel">
+          <div class="topline"><div><h2>Metas comerciais</h2><div class="meta">Define períodos e valores-alvo para as vendas aprovadas</div></div><button type="button" class="secondary" id="goalsRefresh">Actualizar</button></div>
+          <form id="goalForm" class="admin-card">
+            <h3>Criar nova meta</h3>
+            <div class="admin-form-grid">
+              <div class="full"><label for="goalLabel">Nome da meta</label><input id="goalLabel" required maxlength="120" placeholder="Ex.: Meta de Dezembro"></div>
+              <div><label for="goalStart">Data inicial</label><input id="goalStart" type="date" required></div>
+              <div><label for="goalEnd">Data final</label><input id="goalEnd" type="date" required></div>
+              <div class="full"><label for="goalAmount">Valor-alvo (MT)</label><input id="goalAmount" type="number" min="1" step="0.01" required></div>
+              <div class="full"><button type="submit">Guardar meta</button><div id="goalMessage" class="meta" aria-live="polite"></div></div>
+            </div>
+          </form>
+          <div id="goalsList"></div>
+        </div>
+      </section>
+
+      <section id="adminView-reports" class="admin-view hidden">
+        <div class="panel">
+          <h2>Relatórios de vendas</h2>
+          <div class="meta">Resultados calculados com pagamentos aprovados no período seleccionado</div>
+          <form id="reportForm" class="admin-form-grid">
+            <div><label for="reportStart">Data inicial</label><input id="reportStart" type="date" required></div>
+            <div><label for="reportEnd">Data final</label><input id="reportEnd" type="date" required></div>
+            <div class="full"><button type="submit">Gerar relatório</button></div>
+          </form>
+          <div id="reportMessage" class="meta" aria-live="polite"></div>
+          <div id="reportResults"></div>
+        </div>
+      </section>
+
+      <section id="adminView-security" class="admin-view hidden">
+        <div class="panel">
+          <div class="topline"><div><h2>Segurança e acessos</h2><div class="meta">Tentativas de autenticação e eventos administrativos</div></div><button type="button" class="secondary" id="securityRefresh">Actualizar</button></div>
+          <div id="securityList" class="empty">A carregar eventos…</div>
+        </div>
+      </section>`;
+
+    if(firstPanel)firstPanel.insertAdjacentElement("afterend",shell);
+    else dashboard.prepend(shell);
+    if(salesPanel)$("adminView-sales").appendChild(salesPanel);
+    if(catalogPanel)$("adminView-catalog").appendChild(catalogPanel);
+    catalogPanel?.classList.remove("hidden");
+
+    shell.addEventListener("click",event=>{
+      const nav=event.target.closest("[data-view]");
+      if(nav)showAdminView(nav.dataset.view);
+      const action=event.target.closest("[data-staff-action]");
+      if(action)handleStaffAction(action.dataset.staffAction,action.dataset.userId,action);
+    });
+    $("overviewRefresh").addEventListener("click",loadManagerOverview);
+    $("staffRefresh").addEventListener("click",loadStaff);
+    $("goalsRefresh").addEventListener("click",loadGoals);
+    $("securityRefresh").addEventListener("click",loadSecurityEvents);
+    $("staffCreateForm").addEventListener("submit",createStaff);
+    $("goalForm").addEventListener("submit",saveGoal);
+    $("reportForm").addEventListener("submit",event=>{event.preventDefault();loadReports();});
+
+    const today=new Date();
+    const end=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    const monthAgo=new Date(today);monthAgo.setDate(monthAgo.getDate()-29);
+    const start=new Date(monthAgo.getTime()-monthAgo.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    $("reportStart").value=start;$("reportEnd").value=end;
+    $("goalStart").value=end;$("goalEnd").value=end;
+    adminShellReady=true;
+  }
+
+  function setHistoryVisibility(visible){
+    const historyList=$("historyList");
+    if(!historyList)return;
+    const panel=historyList.closest(".panel");
+    const title=Array.from(panel.querySelectorAll("h2")).find(h=>h.textContent.toLowerCase().includes("histórico"));
+    if(!title)return;
+    const topline=title.parentElement;
+    const divider=topline.previousElementSibling;
+    const tools=$("historySearch")?.closest(".history-tools");
+    [divider,topline,tools,$("historyMessage"),historyList].forEach(el=>{if(el)el.classList.toggle("hidden",!visible);});
+  }
+
+  function showAdminView(view){
+    if(!adminViews.includes(view))return;
+    if(currentAdminRole!=="manager"&&view!=="sales")view="sales";
+    adminViews.forEach(name=>$("adminView-"+name)?.classList.toggle("hidden",name!==view));
+    $("adminNavigation")?.classList.toggle("hidden",currentAdminRole!=="manager");
+    $("adminNavigation")?.querySelectorAll("[data-view]").forEach(button=>button.classList.toggle("active",button.dataset.view===view));
+    if(view==="staff")loadStaff();
+    if(view==="goals")loadGoals();
+    if(view==="security")loadSecurityEvents();
+    if(view==="reports")loadReports();
+  }
+
+  function money(value){return (Number(value)||0).toLocaleString("pt-MZ",{maximumFractionDigits:2})+" MT";}
+  function localDate(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString("pt-MZ");}
+
+  async function loadManagerOverview(){
+    if(currentAdminRole!=="manager")return;
+    try{
+      const now=new Date();
+      const end=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      const fromDate=new Date(now);fromDate.setDate(fromDate.getDate()-29);
+      const start=new Date(fromDate.getTime()-fromDate.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      const [report,staff]=await Promise.all([
+        api("/api/admin?action=reports&start_date="+start+"&end_date="+end),
+        api("/api/admin?action=staff")
+      ]);
+      $("overviewSales").textContent=money(report.total_sales);
+      $("overviewOrders").textContent=String(report.approved_orders||0);
+      $("overviewStaff").textContent=String((staff.staff||[]).filter(x=>x.active&&!x.deleted_at).length);
+      const goal=(report.goals||[]).find(g=>g.start_date<=end&&g.end_date>=start);
+      $("overviewGoal").textContent=goal?money(goal.target_amount):"Sem meta";
+      renderTopProducts($("overviewProducts"),report.top_products||[]);
+    }catch(error){$("overviewProducts").textContent=error.message;}
+  }
+
+  function renderTopProducts(target,products){
+    if(!products.length){target.innerHTML='<div class="admin-empty">Ainda não existem vendas aprovadas neste período.</div>';return;}
+    const max=Math.max(...products.map(p=>Number(p.quantity)||0),1);
+    target.innerHTML=products.slice(0,6).map(p=>'<div class="admin-bar-row"><div><strong>'+escapeHTML(p.name||"Produto")+'</strong><div class="admin-bar"><span style="width:'+Math.max(3,(Number(p.quantity)||0)/max*100)+'%"></span></div></div><strong>'+(Number(p.quantity)||0)+'</strong></div>').join("");
+  }
+
+  function selectedStaffPermissions(form){
+    const permissions={};
+    form.querySelectorAll('input[name="staffPerm"]').forEach(input=>{
+      permissions[input.value]=input.checked;
+    });
+    return permissions;
+  }
+
+  async function createStaff(event){
+    event.preventDefault();
+    const form=event.currentTarget;
+    const button=form.querySelector('button[type="submit"]');
+    button.disabled=true;
+    try{
+      await api("/api/admin",{method:"POST",body:JSON.stringify({
+        action:"CREATE_STAFF",
+        display_name:$("staffName").value.trim(),
+        password:$("staffPassword").value,
+        permissions:selectedStaffPermissions(form)
+      })});
+      message("staffMessage","Funcionário criado com sucesso.");
+      form.reset();await loadStaff();await loadManagerOverview();
+    }catch(error){message("staffMessage",error.message,true);}
+    finally{button.disabled=false;}
+  }
+
+  async function loadStaff(){
+    if(currentAdminRole!=="manager")return;
+    const target=$("staffList");target.textContent="A carregar…";
+    try{
+      const data=await api("/api/admin?action=staff");
+      const staff=data.staff||[];
+      if(!staff.length){target.innerHTML='<div class="empty">Ainda não existem funcionários registados.</div>';return;}
+      const keys=["approve_payment","reject_payment","mark_delivered","mark_picked_up","view_history"];
+      const names={approve_payment:"Aprovar pagamentos",reject_payment:"Rejeitar pagamentos",mark_delivered:"Confirmar entrega",mark_picked_up:"Confirmar levantamento",view_history:"Ver histórico"};
+      target.innerHTML=staff.map(person=>{
+        const checks=keys.map(key=>'<label><input type="checkbox" data-perm="'+key+'" data-user-id="'+person.user_id+'" '+(person.permissions&&person.permissions[key]?"checked":"")+' '+(person.deleted_at?"disabled":"")+'>'+names[key]+'</label>').join("");
+        const actions=person.deleted_at?"":'<button type="button" class="secondary" data-staff-action="save-permissions" data-user-id="'+person.user_id+'">Guardar permissões</button><button type="button" class="secondary" data-staff-action="toggle-active" data-active="'+(!person.active)+'" data-user-id="'+person.user_id+'">'+(person.active?"Desactivar":"Activar")+'</button><button type="button" class="secondary" data-staff-action="reset-password" data-user-id="'+person.user_id+'">Redefinir senha</button><button type="button" class="danger" data-staff-action="delete" data-user-id="'+person.user_id+'">Eliminar</button>';
+        return '<article class="staff-card"><div class="staff-head"><div><strong>'+escapeHTML(person.display_name)+'</strong><div class="admin-muted">'+(person.active?"Conta activa":"Conta desactivada")+(person.deleted_at?" · Eliminada logicamente":"")+' · Registado: '+localDate(person.created_at)+'</div></div><span class="status">'+(person.deleted_at?"ELIMINADO":person.active?"ACTIVO":"INACTIVO")+'</span></div><div class="admin-checks">'+checks+'</div><div class="staff-actions">'+actions+'</div></article>';
+      }).join("");
+    }catch(error){target.textContent=error.message;}
+  }
+
+  async function handleStaffAction(action,userId,button){
+    if(!userId)return;
+    try{
+      if(action==="save-permissions"){
+        const permissions={};
+        document.querySelectorAll("[data-user-id]").forEach(input=>{
+          if(input.dataset.perm&&input.dataset.userId===userId)permissions[input.dataset.perm]=input.checked;
+        });
+        await api("/api/admin",{method:"POST",body:JSON.stringify({action:"UPDATE_STAFF",user_id:userId,permissions})});
+      }else if(action==="toggle-active"){
+        await api("/api/admin",{method:"POST",body:JSON.stringify({action:"SET_STAFF_ACTIVE",user_id:userId,active:button.dataset.active==="true"})});
+      }else if(action==="reset-password"){
+        const password=prompt("Introduza a nova senha (mínimo 8 caracteres):");
+        if(password===null)return;
+        if(password.length<8||password.length>128)throw new Error("A senha deve ter entre 8 e 128 caracteres.");
+        await api("/api/admin",{method:"POST",body:JSON.stringify({action:"RESET_STAFF_PASSWORD",user_id:userId,password})});
+        alert("Senha redefinida com sucesso.");
+      }else if(action==="delete"){
+        if(!confirm("Eliminar logicamente esta conta? O histórico de operações será preservado."))return;
+        await api("/api/admin",{method:"POST",body:JSON.stringify({action:"DELETE_STAFF",user_id:userId})});
+      }
+      await loadStaff();await loadManagerOverview();
+    }catch(error){alert(error.message||"Não foi possível concluir a operação.");}
+  }
+
+  async function saveGoal(event){
+    event.preventDefault();
+    const button=event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled=true;
+    try{
+      const payload={action:"SAVE_GOAL",label:$("goalLabel").value.trim(),start_date:$("goalStart").value,end_date:$("goalEnd").value,target_amount:Number($("goalAmount").value)};
+      if(payload.end_date<payload.start_date)throw new Error("A data final deve ser igual ou posterior à data inicial.");
+      await api("/api/admin",{method:"POST",body:JSON.stringify(payload)});
+      message("goalMessage","Meta guardada com sucesso.");
+      $("goalForm").reset();await loadGoals();await loadManagerOverview();
+    }catch(error){message("goalMessage",error.message,true);}
+    finally{button.disabled=false;}
+  }
+
+  async function loadGoals(){
+    if(currentAdminRole!=="manager")return;
+    const target=$("goalsList");target.innerHTML='<div class="empty">A carregar metas…</div>';
+    try{
+      const data=await api("/api/admin?action=goals");
+      const goals=data.goals||[];
+      if(!goals.length){target.innerHTML='<div class="empty">Ainda não existem metas definidas.</div>';return;}
+      target.innerHTML=goals.map(g=>'<article class="staff-card"><strong>'+escapeHTML(g.label)+'</strong><div class="meta">Período: '+escapeHTML(g.start_date)+' a '+escapeHTML(g.end_date)+' · Objectivo: <strong>'+money(g.target_amount)+'</strong></div></article>').join("");
+    }catch(error){target.textContent=error.message;}
+  }
+
+  async function loadReports(){
+    if(currentAdminRole!=="manager")return;
+    const start=$("reportStart").value,end=$("reportEnd").value;
+    if(!start||!end)return;
+    if(end<start){message("reportMessage","A data final não pode ser anterior à inicial.",true);return;}
+    const target=$("reportResults");target.innerHTML='<div class="empty">A calcular relatório…</div>';
+    try{
+      const data=await api("/api/admin?action=reports&start_date="+encodeURIComponent(start)+"&end_date="+encodeURIComponent(end));
+      const goals=data.goals||[];
+      target.innerHTML='<div class="admin-grid"><div class="admin-kpi"><small>Total de vendas aprovadas</small><strong>'+money(data.total_sales)+'</strong></div><div class="admin-kpi"><small>Encomendas aprovadas</small><strong>'+(Number(data.approved_orders)||0)+'</strong></div></div><div class="admin-two"><div class="admin-card"><h3>Produtos mais vendidos</h3><div id="reportProducts"></div></div><div class="admin-card"><h3>Metas no período</h3>'+(goals.length?goals.map(g=>'<p class="meta"><strong>'+escapeHTML(g.label)+'</strong><br>'+escapeHTML(g.start_date)+' — '+escapeHTML(g.end_date)+'<br>Objectivo: '+money(g.target_amount)+'</p>').join(""):'<div class="admin-empty">Sem metas neste período.</div>')+'</div></div><div class="admin-card" style="margin-top:14px"><h3>Encomendas aprovadas</h3><div id="reportOrders"></div></div>';
+      renderTopProducts($("reportProducts"),data.top_products||[]);
+      const orders=data.orders||[];
+      $("reportOrders").innerHTML=orders.length?orders.map(o=>'<div class="history-entry"><strong>'+escapeHTML(o.order_code||o.id)+'</strong><div class="meta">'+localDate(o.approved_at)+' · '+money(o.total)+' · Aprovado por: '+escapeHTML(o.approved_by_name||"—")+'</div></div>').join(""):'<div class="admin-empty">Nenhuma encomenda aprovada neste período.</div>';
+      message("reportMessage","Período: "+start+" a "+end+".");
+    }catch(error){target.textContent=error.message;message("reportMessage",error.message,true);}
+  }
+
+  async function loadSecurityEvents(){
+    if(currentAdminRole!=="manager")return;
+    const target=$("securityList");target.textContent="A carregar eventos…";
+    try{
+      const data=await api("/api/admin?action=security_events");
+      const events=data.events||[];
+      if(!events.length){target.innerHTML='<div class="empty">Não existem eventos registados.</div>';return;}
+      target.innerHTML=events.map(e=>'<article class="security-entry"><div class="staff-head"><strong>'+escapeHTML(e.event_type||"EVENTO")+'</strong><span class="status">'+localDate(e.created_at)+'</span></div><div class="meta">Identidade: '+escapeHTML(e.attempted_identity_masked||"—")+' · Responsável: '+escapeHTML(e.actor_name||"Sistema")+'<br>IP: '+escapeHTML(e.ip_address||"Não registado")+'<br>'+escapeHTML(e.details||"")+'</div></article>').join("");
+    }catch(error){target.textContent=error.message;}
+  }
+
 
   if(token) openDashboard();
 })();
