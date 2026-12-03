@@ -323,7 +323,7 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
   <h1>O sabor de uma<br><span>vida mais leve.</span></h1>
   <p>Refeições frescas, ingredientes escolhidos com cuidado e combinações cheias de sabor. Descubra uma forma deliciosa de cuidar de si.</p>
   <div class="heroCtas"><a class="pillbtn" href="#menu">Explorar o menu <span>↗</span></a><a class="secondary" href="#mais-pedidos">Ver mais pedidos</a></div>
-  <div class="heroNote"><span class="dot"></span> Preparado com cuidado · Bairro do Estoril</div>
+  <div class="heroNote"><span class="dot"></span> Preparado com cuidado · Cidade da Beira, Pioneiros</div>
  </div>
  <div class="heroVisual reveal">
   <div class="heroHalo"></div><span class="floatleaf leaf1">🍃</span><span class="floatleaf leaf2">🍅</span>
@@ -356,7 +356,7 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 </section>
 </main>
 
-<footer><div class="footinner"><div><a class="brand" href="#inicio" style="color:white"><span class="brandmark">✳</span> ALQUIMIA 3ZER0</a><p>Alimentação saudável, fresca e cheia de sabor.<br>O seu bem-estar começa à mesa.</p></div><div class="footloc">📍 Bairro do Estoril</div><div style="font-size:11px;color:#b9c9b1">© <span id="year"></span> Alquimia 3zer0 · Todos os direitos reservados</div></div></footer>
+<footer><div class="footinner"><div><a class="brand" href="#inicio" style="color:white"><span class="brandmark">✳</span> ALQUIMIA 3ZER0</a><p>Alimentação saudável, fresca e cheia de sabor.<br>O seu bem-estar começa à mesa.</p></div><div class="footloc">📍 Cidade da Beira, Pioneiros</div><div style="font-size:11px;color:#b9c9b1">© <span id="year"></span> Alquimia 3zer0 · Todos os direitos reservados</div></div></footer>
 
 <div class="overlay" id="productOverlay" role="dialog" aria-modal="true" aria-label="Detalhes do produto">
  <div class="detail"><button class="close" id="closeProduct" aria-label="Fechar">×</button><div class="detailimg" id="detailImg"></div><div class="detailcopy"><div class="eyebrow">Uma escolha deliciosa</div><h2 id="detailName"></h2><p id="detailDesc"></p><div class="detailprice" id="detailPrice"></div><div class="detailactions"><div class="qty"><button id="qtyMinus">−</button><span id="qtyValue">1</span><button id="qtyPlus">+</button></div><button class="addbtn" id="addToCart" type="button">Adicionar ao carrinho</button><button class="buyNowBtn" id="buyNow" type="button">Comprar agora →</button></div></div></div>
@@ -844,37 +844,198 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
 <!-- Assistente de vendas Alquimia 3zer0 -->
 <button class="alqBotFab" id="alqBotFab" type="button" aria-label="Abrir assistente de vendas">💬 Fale connosco</button>
 <section class="alqBotPanel" id="alqBotPanel" aria-label="Assistente Alquimia 3zer0" aria-live="polite">
- <div class="alqBotHead"><div><strong>Assistente Alquimia 3zer0</strong><small>Ajuda com menu e encomendas</small></div><button class="alqBotClose" id="alqBotClose" type="button" aria-label="Fechar">×</button></div>
- <div class="alqBotMessages" id="alqBotMessages"><div class="alqBotMsg bot">Olá! 🌿 Sou o assistente da Alquimia 3zer0. Posso ajudar com o menu, sumos, preços, delivery e formas de pagamento. O que gostaria de saber?</div></div>
+ <div class="alqBotHead"><div><strong>Assistente Alquimia 3zer0</strong><small>Produtos, alimentação e apoio ao cliente</small></div><button class="alqBotClose" id="alqBotClose" type="button" aria-label="Fechar">×</button></div>
+ <div class="alqBotMessages" id="alqBotMessages"><div class="alqBotMsg bot">Olá! 🌿 Sou o assistente da Alquimia 3zer0. Pode conversar comigo livremente sobre a loja, produtos, alimentação, localização, entregas, pagamentos e encomendas. Como posso ajudar?</div></div>
  <div class="alqBotQuick"><button type="button" data-bot="Ver o menu">Ver menu</button><button type="button" data-bot="Quais são os sumos naturais?">Sumos naturais</button><button type="button" data-bot="Como funciona o delivery?">Delivery</button><button type="button" data-bot="Como posso pagar?">Pagamento</button></div>
  <form class="alqBotForm" id="alqBotForm"><input id="alqBotInput" type="text" placeholder="Escreva a sua pergunta..." autocomplete="off" aria-label="A sua pergunta"><button type="submit" aria-label="Enviar">➤</button></form>
 </section>
 <script>
-/* Bot híbrido inicial: respostas guiadas locais. Não faz diagnóstico nem substitui aconselhamento clínico. */
+/* Assistente Alquimia 3zer0: catálogo, orientação e atendimento */
 (function(){
- const fab=document.getElementById('alqBotFab'),panel=document.getElementById('alqBotPanel'),close=document.getElementById('alqBotClose'),form=document.getElementById('alqBotForm'),input=document.getElementById('alqBotInput'),messages=document.getElementById('alqBotMessages');
+ const fab=document.getElementById('alqBotFab');
+ const panel=document.getElementById('alqBotPanel');
+ const close=document.getElementById('alqBotClose');
+ const form=document.getElementById('alqBotForm');
+ const input=document.getElementById('alqBotInput');
+ const messages=document.getElementById('alqBotMessages');
+
  if(!fab||!panel||!form||!input||!messages)return;
- function addMessage(text,who){const el=document.createElement('div');el.className='alqBotMsg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
- function reply(raw){const q=raw.toLocaleLowerCase('pt');
-  if(/sumo|suco|laranja|anan[aá]s|melancia|manga/.test(q)){
-   const juices=(typeof products!=='undefined'?products:[]).filter(p=>p.category==='Sumos Naturais');
-   return 'Temos a secção Sumos Naturais com opções de laranja, ananás, melancia, manga e mistura tropical. A linha natural é preparada apenas com fruta, sem adição de açúcar ou adoçantes. Os preços e volumes ainda serão confirmados, por isso não estão disponíveis para compra neste momento.';
-  }
-  if(/pre[cç]o|quanto custa|valor/.test(q)){
-   const list=(typeof products!=='undefined'?products:[]).map(p=>p.name+': '+(p.price==null?'preço a confirmar':money(p.price))).join('\n');return 'Aqui está a informação de preços actualmente configurada:\n'+list+'\nOs valores dos sumos ainda estão por confirmar.';
-  }
-  if(/delivery|entrega|bairro/.test(q))return 'A loja apresenta delivery por 150 MT. O cliente indica o nome, contacto e bairro durante a finalização da encomenda. O local de referência da Alquimia é o Bairro do Estoril.';
-  if(/pagamento|m-?pesa|e-?mola|comprovativo|sms/.test(q))return 'A loja disponibiliza M-Pesa e e-Mola. Depois de efectuar o pagamento, o cliente deve colar o SMS completo de confirmação no campo de comprovativo. Não é necessário preencher uma referência separadamente.';
-  if(/menu|produto|comida|refei[cç][aã]o|lanche|bolo|combo/.test(q))return 'No menu encontra Lanches, Bolos, Combos, Refeições e Sumos Naturais. Pode tocar num produto para consultar a descrição. Para ver o catálogo, use o botão abaixo.';
-  if(/m[uú]sculo|massa muscular|treino|p[oó]s[- ]?treino|energia|dieta|emagrecer|diabet|press[aã]o|alerg/.test(q))return 'Posso ajudar a consultar os produtos e os ingredientes que estiverem confirmados, mas não faço dietas clínicas nem determino se um alimento é adequado para diabetes, hipertensão, alergias ou outra condição de saúde. Para orientação individual, fale com um nutricionista ou profissional de saúde. Que produto gostaria de consultar?';
-  if(/encomend|comprar|carrinho/.test(q))return 'Para encomendar, escolha um produto, adicione ao carrinho ou use Comprar agora. Depois indique nome, contacto e bairro, escolha levantamento ou delivery, seleccione M-Pesa ou e-Mola e cole o SMS completo de confirmação.';
-  return 'Posso ajudar com o menu, os sumos naturais, preços, delivery, pagamentos e passos da encomenda. Pode dizer-me qual destes assuntos procura?';
+
+ let lastProduct=null;
+
+ const normalize=value=>(value||'').toLocaleLowerCase('pt')
+   .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+ function catalogue(){
+   return typeof products!=='undefined' && Array.isArray(products)
+     ? products : [];
  }
- function send(text){const value=(text||'').trim();if(!value)return;addMessage(value,'user');addMessage(reply(value),'bot');}
- fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))input.focus();});
+
+ function price(value){
+   if(value===null||value===undefined||value==='')return 'Preço a confirmar';
+   return typeof money==='function'
+     ? money(Number(value))
+     : Number(value).toLocaleString('pt-PT')+' MT';
+ }
+
+ function productInfo(p){
+   return p.name+' — '+price(p.price)+
+     (p.category?' ('+p.category+')':'')+
+     (p.desc?'\n'+p.desc:'');
+ }
+
+ function addMessage(text,who){
+   const el=document.createElement('div');
+   el.className='alqBotMsg '+who;
+   el.textContent=text;
+   messages.appendChild(el);
+   messages.scrollTop=messages.scrollHeight;
+ }
+
+ function listProducts(items){
+   if(!items.length)return 'Não encontrei produtos correspondentes no catálogo actual.';
+   return items.slice(0,12).map(productInfo).join('\n\n');
+ }
+
+ function matchingProducts(words){
+   return catalogue().filter(p=>{
+     const content=normalize([
+       p.name,p.category,p.desc,p.tag,p.ingredients,p.emoji
+     ].filter(Boolean).join(' '));
+     return words.some(word=>content.includes(normalize(word)));
+   });
+ }
+
+ function reply(raw){
+   const q=normalize(raw);
+   const all=catalogue();
+
+   if(/^(ola|oi|bom dia|boa tarde|boa noite|saudacoes|ola tudo bem)/.test(q)){
+     return 'Olá! 🌿 Bem-vindo à Alquimia 3zer0! Estou aqui para ajudar com produtos, alimentação, preços, localização, levantamento, entregas, pagamentos e encomendas. Pode perguntar livremente. O que gostaria de saber?';
+   }
+
+   if(/obrigad|valeu|agradeco/.test(q)){
+     return 'É um prazer ajudar! 🌿 Conte comigo para esclarecer qualquer dúvida sobre a Alquimia 3zer0.';
+   }
+
+   if(/onde fica|localizacao|local da loja|morada|endereco|pioneiros|onde levantar|local de levantamento/.test(q)){
+     return 'A localização de referência da Alquimia 3zer0 é Cidade da Beira, Pioneiros. O levantamento das encomendas não tem taxa de entrega. O endereço exacto ou ponto de referência adicional e o horário de levantamento devem ser confirmados com a equipa antes da deslocação.';
+   }
+
+   if(/levantamento|levantar|recolher|buscar encomenda|retirar encomenda|pickup/.test(q)){
+     return 'Pode escolher Levantamento durante a finalização da encomenda. Esta opção não tem custo de entrega. A localização de referência é Cidade da Beira, Pioneiros. O ponto exacto e o horário devem ser confirmados com a equipa.';
+   }
+
+   if(/delivery|entrega|entrega ao domicilio|taxa de entrega|custo de entrega|quanto custa entregar/.test(q)){
+     return 'A entrega ao domicílio tem uma taxa adicional de 150 MT. Durante o checkout, escolha Entrega ao domicílio e indique o seu nome, contacto e bairro. A taxa será acrescentada ao valor dos produtos. A localização de referência da loja é Cidade da Beira, Pioneiros.';
+   }
+
+   if(/contacto|telefone|telemovel|whatsapp|numero da loja|falar com alguem|atendimento/.test(q)){
+     return 'Não tenho ainda um contacto público de atendimento confirmado nos dados da loja. Os números 847455819 (M-Pesa) e 877455819 (e-Mola) são números de pagamento, não devem ser considerados automaticamente contactos de atendimento. Para não lhe dar informação incorrecta, precisamos de confirmar os contactos oficiais da equipa.';
+   }
+
+   if(/m-pesa|mpesa|e-mola|emola|pagamento|pagar|comprovativo|sms|transferencia/.test(q)){
+     return 'A Alquimia 3zer0 disponibiliza duas formas de pagamento:\n\nM-Pesa: 847455819\n e-Mola: 877455819\n\nComo pagar:\n1. Escolha os produtos e confirme o total da encomenda.\n2. Seleccione M-Pesa ou e-Mola.\n3. Utilize o número correspondente apresentado no checkout.\n4. Envie exactamente o valor total indicado.\n5. Copie a mensagem SMS completa de confirmação e cole-a no campo do comprovativo.\n6. Conclua a encomenda.\n\nNão precisa de preencher uma referência separadamente. A encomenda fica pendente até a equipa validar o pagamento.';
+   }
+
+   if(/menu|catalogo|categorias|que produtos|quais produtos|o que vendem|o que tem na loja/.test(q)){
+     const categories=[...new Set(all.map(p=>p.category).filter(Boolean))];
+     return 'Na Alquimia 3zer0 encontra estas categorias:\n'+
+       categories.map(c=>'• '+c).join('\n')+
+       '\n\nTambém posso apresentar os produtos, preços e descrições de cada categoria. Qual gostaria de conhecer?';
+   }
+
+   if(/sumo|suco|laranja|ananas|melancia|manga/.test(q)){
+     const juices=all.filter(p=>normalize(p.category)==='sumos naturais');
+     return 'Estas são as opções de sumos naturais registadas no catálogo:\n\n'+
+       listProducts(juices)+
+       '\n\nAs descrições indicam fruta natural sem adição de açúcar ou adoçantes. A composição exacta das misturas e os volumes devem ser confirmados com a loja.';
+   }
+
+   if(/proteina|proteinas|ganhar massa|ganho de massa|massa muscular|musculacao|pos treino|pos-treino|dieta|emagrecer|perder peso|alimentacao saudavel|fibras|calorias|nutricao|nutricional/.test(q)){
+     const terms=[];
+     if(/proteina|massa muscular|ganhar massa|ganho de massa/.test(q))terms.push('proteína','proteina','frango','ovo','atum','carne','feijão','feijao');
+     if(/fibras/.test(q))terms.push('fibra','aveia','fruta','vegetais');
+     if(/energia|treino|pos treino|pos-treino/.test(q))terms.push('energia','banana','aveia','fruta');
+     if(/dieta|emagrecer|perder peso|alimentacao saudavel/.test(q))terms.push('salada','vegetais','natural','equilibrada');
+     const found=matchingProducts(terms);
+     let answer='Posso ajudar a explorar os produtos da Alquimia 3zer0 de acordo com o seu objectivo.';
+     if(found.length){
+       answer+='\n\nEncontrei estes produtos cujas descrições ou ingredientes contêm termos relacionados com o que procura:\n\n'+listProducts(found);
+     }else{
+       answer+='\n\nNeste momento, o catálogo não apresenta informação nutricional suficientemente detalhada para confirmar quais produtos têm mais proteínas, calorias ou fibras. Não vou inventar esses valores.';
+     }
+     answer+='\n\nSe me disser o seu objectivo e orçamento, posso ajudar a comparar os produtos e ingredientes disponíveis. Para dietas clínicas ou necessidades médicas, procure orientação de um nutricionista.';
+     return answer;
+   }
+
+   const productMatches=all.filter(p=>{
+     const name=normalize(p.name);
+     return name.length>2 && q.includes(name);
+   });
+
+   if(productMatches.length){
+     lastProduct=productMatches[0];
+     return productMatches.map(productInfo).join('\n\n')+
+       '\n\nPode abrir o produto na loja para consultar os detalhes e adicioná-lo ao carrinho.';
+   }
+
+   if(/preco|precos|quanto custa|valores|tabela de precos/.test(q)){
+     return 'Estes são os preços actualmente registados no catálogo:\n\n'+
+       listProducts(all)+
+       '\n\nOs valores são apresentados conforme a configuração actual da loja.';
+   }
+
+   if(/encomenda|encomendar|comprar|carrinho|checkout|finalizar compra/.test(q)){
+     return 'Para fazer uma encomenda:\n\n1. Escolha um produto no catálogo.\n2. Toque em Adicionar ao carrinho ou Comprar.\n3. Confira os produtos e o total.\n4. Escolha Levantamento ou Entrega ao domicílio.\n5. Indique o nome, contacto e bairro solicitados.\n6. Seleccione M-Pesa ou e-Mola.\n7. Efectue o pagamento e cole o SMS completo de confirmação.\n8. Conclua a encomenda.\n\nA equipa irá validar o pagamento. A encomenda não é considerada paga apenas por enviar o comprovativo.';
+   }
+
+   if(/estado|acompanhar|pendente|confirmacao|confirmar encomenda|pagamento aprovado/.test(q)){
+     return 'Depois de concluir a encomenda, esta fica pendente de validação do pagamento. A equipa verifica o comprovativo e actualiza o estado da encomenda. A recepção do SMS no formulário não significa aprovação automática do pagamento.';
+   }
+
+   if(/orcamento|tenho [0-9]+|ate [0-9]+|com [0-9]+ mt/.test(q)){
+     const match=q.match(/([0-9]+(?:[.,][0-9]+)?)/);
+     if(match){
+       const budget=Number(match[1].replace(',','.'));
+       const affordable=all.filter(p=>Number(p.price)>0&&Number(p.price)<=budget);
+       return 'Com um orçamento de '+price(budget)+', encontrei estas opções com preço individual dentro desse valor:\n\n'+
+         listProducts(affordable)+
+         '\n\nA taxa de delivery, se escolher entrega ao domicílio, é adicional: 150 MT.';
+     }
+   }
+
+   if(/como funciona|ajuda|o que podes fazer|o que sabes/.test(q)){
+     return 'Posso ajudar com praticamente tudo sobre a Alquimia 3zer0: produtos, ingredientes, preços, categorias, alimentação, localização em Cidade da Beira, Pioneiros, levantamento, delivery, pagamentos, comprovativos e utilização do site. Também posso ajudar a comparar opções e encontrar produtos dentro do seu orçamento. Pergunte com as suas próprias palavras.';
+   }
+
+   if(/^(sim|nao|ok|certo|entendi)$/.test(q)&&lastProduct){
+     return 'Estávamos a falar de '+lastProduct.name+'. Posso explicar a descrição, o preço ou ajudar a encontrá-lo no catálogo.';
+   }
+
+   return 'Quero ajudar! Ainda não encontrei uma resposta confirmada para essa pergunta nos dados disponíveis da Alquimia 3zer0. Pode explicar um pouco mais ou perguntar sobre produtos, ingredientes, preços, localização, levantamento, delivery, pagamentos ou encomendas. Não vou inventar informações.';
+ }
+
+ function send(text){
+   const value=(text||'').trim();
+   if(!value)return;
+   addMessage(value,'user');
+   addMessage(reply(value),'bot');
+ }
+
+ fab.addEventListener('click',()=>{
+   panel.classList.toggle('open');
+   if(panel.classList.contains('open'))input.focus();
+ });
  close.addEventListener('click',()=>panel.classList.remove('open'));
- form.addEventListener('submit',e=>{e.preventDefault();send(input.value);input.value='';});
- panel.querySelectorAll('[data-bot]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.bot)));
+ form.addEventListener('submit',e=>{
+   e.preventDefault();
+   send(input.value);
+   input.value='';
+ });
+ panel.querySelectorAll('[data-bot]').forEach(button=>{
+   button.addEventListener('click',()=>send(button.dataset.bot));
+ });
 })();
 </script>
 
