@@ -14,7 +14,7 @@ function sanitizeAdminPaymentSms(value) {
   return String(value || "")
     .replace(/\s*e\s+a\s+taxa\s+(?:foi|é)\s+de\s+[\d.,]+\s*MT\.?/gi, "")
     .replace(/\bTaxa\s*:\s*[\d.,]+\s*MT\.?/gi, "")
-    .replace(/\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo(?:\s+(?:da\s+(?:tua|sua)\s+conta|M-Pesa))?\s+(?:e|é)\s+(?:de\s+)?[\d.,]+\s*MT\.?/gi, "")
+    .replace(/\s+\b(?:o\s+)?(?:(?:teu|tua|seu|sua)\s+)?(?:novo\s+)?saldo\b[\s\S]*$/i, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([,.!?])/g, "$1")
     .replace(/\s{2,}/g, " ")
