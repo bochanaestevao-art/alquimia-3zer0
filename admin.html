@@ -611,6 +611,242 @@ td{
 
 </style>
 
+
+<style id="alquimia-admin-global-readable-contrast">
+
+/* ==================================================
+   1. TEXTO DOS CARTÕES VERDES E SUPERFÍCIES ESCURAS
+   ================================================== */
+
+.panel,
+.admin-view .panel,
+.admin-card,
+.admin-kpi,
+.admin-bi-card,
+.staff-card,
+.security-entry,
+.order,
+.history-entry,
+.catalog-product,
+.catalog-preview,
+.catalog-section {
+  color: #f4fff7 !important;
+}
+
+/* Títulos, descrições e informações dentro dos cartões */
+.panel h1,
+.panel h2,
+.panel h3,
+.panel h4,
+.panel p,
+.panel span,
+.panel small,
+.panel strong,
+.panel label,
+.panel li,
+.panel td,
+.panel th,
+.admin-card h1,
+.admin-card h2,
+.admin-card h3,
+.admin-card h4,
+.admin-card p,
+.admin-card span,
+.admin-card small,
+.admin-card strong,
+.admin-kpi small,
+.admin-kpi strong,
+.admin-bi-card h3,
+.admin-bi-card .admin-bi-subtitle,
+.admin-bi-legend,
+.admin-bi-legend-item,
+.admin-bi-legend-item strong,
+.staff-card,
+.security-entry,
+.order,
+.history-entry,
+.catalog-product-info,
+.catalog-section h2 {
+  color: #f4fff7 !important;
+}
+
+/* Texto secundário: legível, sem ficar apagado */
+.admin-view .meta,
+.panel .meta,
+.admin-card .meta,
+.admin-kpi small,
+.admin-empty,
+.admin-bi-empty,
+.admin-bi-subtitle,
+.empty {
+  color: #d9eee1 !important;
+}
+
+/* Indicadores e valores principais */
+.admin-kpi strong,
+.admin-kpi .value,
+.admin-kpi .number {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+}
+
+/* Mensagens e estados sobre cartões escuros */
+.admin-view .empty,
+.admin-view .admin-empty,
+.admin-view .status {
+  color: #f0fff5 !important;
+  background-color: rgba(255,255,255,.10);
+  border-color: rgba(205,245,219,.25);
+}
+
+/* ==================================================
+   2. BOTÕES: TEXTO ESCURO SOBRE FUNDO CLARO
+   ================================================== */
+
+.admin-view button,
+.panel button,
+.admin-card button,
+.staff-card button,
+.security-entry button,
+.order button,
+.history-entry button,
+.catalog-section button {
+  color: #10452c !important;
+  background: linear-gradient(135deg,#f5fff8,#ccefd9) !important;
+  border: 1px solid #8bd5a8 !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+}
+
+.admin-view button:hover,
+.panel button:hover,
+.admin-card button:hover {
+  color: #073a23 !important;
+  background: linear-gradient(135deg,#ffffff,#b8e9ca) !important;
+}
+
+.admin-view button:disabled,
+.panel button:disabled {
+  color: #496b57 !important;
+  opacity: .55 !important;
+}
+
+/* ==================================================
+   3. CAMPOS: TEXTO ESCURO SOBRE FUNDO CLARO
+   ================================================== */
+
+.admin-view input,
+.admin-view select,
+.admin-view textarea,
+.panel input,
+.panel select,
+.panel textarea {
+  color: #193326 !important;
+  background: #ffffff !important;
+  border: 1px solid #b9d8c3 !important;
+  caret-color: #176b43;
+}
+
+.admin-view input::placeholder,
+.admin-view textarea::placeholder,
+.panel input::placeholder,
+.panel textarea::placeholder {
+  color: #64796b !important;
+  opacity: 1 !important;
+}
+
+.admin-view option,
+.panel option {
+  color: #193326 !important;
+  background: #ffffff !important;
+}
+
+/* ==================================================
+   4. JANELAS DE DETALHES E INFORMAÇÃO
+   ================================================== */
+
+.admin-detail-card {
+  color: #193326 !important;
+  background: #ffffff !important;
+}
+
+.admin-detail-card h1,
+.admin-detail-card h2,
+.admin-detail-card h3,
+.admin-detail-card h4,
+.admin-detail-card p,
+.admin-detail-card label,
+.admin-detail-card .meta,
+.admin-detail-card .admin-detail-field,
+.admin-detail-card > div {
+  color: #193326 !important;
+}
+
+.admin-detail-card input,
+.admin-detail-card select,
+.admin-detail-card textarea {
+  color: #193326 !important;
+  background: #ffffff !important;
+}
+
+.admin-detail-card button {
+  color: #10452c !important;
+  background: linear-gradient(135deg,#f5fff8,#ccefd9) !important;
+}
+
+/* Cartões escuros que possam aparecer dentro dos detalhes */
+.admin-detail-card .history-entry,
+.admin-detail-card .staff-card,
+.admin-detail-card .security-entry,
+.admin-detail-card .order {
+  color: #f4fff7 !important;
+}
+
+.admin-detail-card .history-entry *,
+.admin-detail-card .staff-card *,
+.admin-detail-card .security-entry *,
+.admin-detail-card .order * {
+  color: #f4fff7 !important;
+}
+
+/* ==================================================
+   5. GRÁFICO CIRCULAR E LEGENDAS
+   ================================================== */
+
+.admin-bi-card svg text {
+  fill: #f4fff7;
+}
+
+.admin-bi-card svg text.admin-bi-total {
+  fill: #f8d66d !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+}
+
+.admin-bi-card svg text.admin-bi-units {
+  fill: #5ce1c5 !important;
+  font-size: 8px !important;
+  font-weight: 900 !important;
+  letter-spacing: .6px;
+}
+
+/* ==================================================
+   6. CONTRASTE E LEGIBILIDADE GERAL
+   ================================================== */
+
+.admin-view a,
+.panel a,
+.admin-card a {
+  color: #b9f5ce;
+}
+
+.admin-view :focus-visible {
+  outline: 3px solid #c4ffda;
+  outline-offset: 3px;
+}
+
+</style>
+
 </head>
 <body>
 <header>
