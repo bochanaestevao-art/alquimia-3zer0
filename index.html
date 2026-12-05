@@ -734,10 +734,18 @@ function cleanPaymentProof(value) {
 }
 
 const paymentSmsField = document.getElementById("paymentSms");
+
+function sanitizePaymentProofField() {
+  const cleaned = cleanPaymentProof(paymentSmsField.value);
+  if (cleaned !== paymentSmsField.value) {
+    paymentSmsField.value = cleaned;
+  }
+}
+
+paymentSmsField.addEventListener("input", sanitizePaymentProofField);
+
 paymentSmsField.addEventListener("paste", () => {
-  setTimeout(() => {
-    paymentSmsField.value = cleanPaymentProof(paymentSmsField.value);
-  }, 0);
+  setTimeout(sanitizePaymentProofField, 0);
 });
 
 
