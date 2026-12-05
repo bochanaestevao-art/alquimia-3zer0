@@ -362,6 +362,105 @@ body{background-attachment:scroll!important}
 
 
 </style>
+
+<style id="alquimia-visual-refinement">
+.panel,.admin-card,.staff-card,.security-entry,.order,.history-entry,.catalog-product{
+  border:1px solid rgba(210,255,226,.25)!important;
+  box-shadow:0 15px 38px rgba(0,20,12,.24),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.order,.history-entry,.catalog-product{
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.065))!important;
+}
+.order h3,.history-entry h3{color:#d8ffe6!important;font-weight:800!important}
+.order .meta,.history-entry .meta,.order .sms{color:#f2fff6!important}
+.order .sms{
+  background:rgba(0,35,24,.48)!important;
+  border:1px solid rgba(220,255,232,.15);
+}
+
+/* Botões */
+button{font-weight:800!important;letter-spacing:.1px}
+button:not(.success):not(.danger):not(.primary){
+  color:#14532d!important;
+  background:linear-gradient(135deg,#f5fff7,#dff6e6)!important;
+  border:1px solid #a9d9b7!important;
+  box-shadow:0 3px 10px rgba(0,25,12,.14)!important;
+}
+button.success,button.primary{
+  color:#fff!important;
+  background:linear-gradient(135deg,#16834c,#086338)!important;
+  border:1px solid #65d99a!important;
+}
+button.danger{
+  color:#fff!important;
+  background:linear-gradient(135deg,#e34c55,#b91c2b)!important;
+  border:1px solid #ff9a9f!important;
+}
+button:not(:disabled):hover{filter:brightness(1.1)!important;transform:translateY(-1px)}
+button:disabled{opacity:.48!important;cursor:not-allowed!important}
+button:focus-visible{outline:3px solid #facc15!important;outline-offset:3px}
+
+/* Navegação */
+#adminNavigation button{color:#effff4!important;font-weight:800!important}
+#adminNavigation button.active{color:#073b26!important}
+
+/* Estados */
+.status{
+  display:inline-flex!important;align-items:center;
+  padding:6px 11px!important;border-radius:30px!important;
+  font-size:11px!important;line-height:1.35;font-weight:900!important;
+  border:1px solid transparent!important;text-shadow:none!important;
+}
+.status-pending{color:#713b00!important;background:#ffe0a3!important;border-color:#ffc65c!important}
+.status-approved{color:#075c35!important;background:#a9f3c8!important;border-color:#57d995!important}
+.status-processing{color:#064b83!important;background:#b8e4ff!important;border-color:#70c5fa!important}
+.status-cancelled{color:#354052!important;background:#e1e7ef!important;border-color:#b9c3d0!important}
+.status-rejected{color:#8c1422!important;background:#ffd0d4!important;border-color:#ff929d!important}
+.status-neutral{color:#124c38!important;background:#d4f5e3!important;border-color:#a0ddbd!important}
+
+/* Gráficos */
+.admin-bi-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:20px!important;
+}
+.admin-bi-card{
+  min-height:285px!important;padding:23px!important;
+  background:linear-gradient(145deg,rgba(9,65,45,.88),rgba(5,43,34,.82))!important;
+  border:1px solid rgba(190,255,218,.32)!important;
+  box-shadow:0 16px 38px rgba(0,15,10,.28),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.admin-bi-card:first-child{grid-column:1/-1}
+.admin-bi-head h3{color:#f1fff6!important;font-size:17px!important;font-weight:900!important}
+.admin-bi-subtitle{color:#d6f5e2!important}
+.admin-bi-tag{color:#073d2b!important;background:#a9f3ce!important;font-weight:900!important}
+.admin-bi-chart{display:block;width:100%!important;height:auto!important;margin:14px auto 10px;overflow:visible}
+.admin-bi-chart text,.admin-bi-bars text{fill:#f1fff7!important;font-weight:700!important}
+.admin-bi-line{stroke:#20d6c5!important;stroke-width:4!important;filter:drop-shadow(0 0 5px rgba(32,214,197,.8))}
+.admin-bi-area{fill:rgba(32,214,197,.22)!important}
+.admin-bi-dot{fill:#fff!important;stroke:#20d6c5!important;stroke-width:3!important}
+.admin-bi-legend{gap:9px!important}
+.admin-bi-legend-item{color:#f1fff7!important;font-size:12px!important}
+.admin-bi-legend-item strong{color:#fff!important;font-weight:900!important}
+.admin-bi-legend-dot{width:12px!important;height:12px!important;flex-shrink:0}
+.admin-bi-empty{
+  color:#f0fff5!important;background:rgba(255,255,255,.09)!important;
+  border:1px dashed rgba(220,255,232,.25);padding:30px 14px!important;
+}
+.admin-bi-card svg line{stroke:rgba(225,255,238,.28)!important}
+
+/* Paginação */
+.admin-pagination{color:#effff5!important;font-weight:700}
+.admin-pagination span{color:#effff5!important}
+.admin-pagination button{min-height:42px;padding:10px 17px!important}
+
+/* Telemóveis */
+@media(max-width:760px){
+  .admin-bi-grid{grid-template-columns:1fr!important}
+  .admin-bi-card:first-child{grid-column:auto}
+  .admin-bi-card{min-height:245px!important;padding:16px!important}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -540,6 +639,16 @@ body{background-attachment:scroll!important}
     return data;
   }
 
+  function adminStatusClass(value){
+    const status=String(value||"").toUpperCase().trim();
+    if(status==="PENDING"||status==="PENDENTE")return "status-pending";
+    if(["APPROVED","APROVADO","PAID","COMPLETED","DELIVERED","PICKED_UP"].includes(status))return "status-approved";
+    if(["PROCESSING","PROCESSANDO","EM_PROCESSAMENTO"].includes(status))return "status-processing";
+    if(["CANCELLED","CANCELED","CANCELADO"].includes(status))return "status-cancelled";
+    if(["REJECTED","REJEITADO","FAILED"].includes(status))return "status-rejected";
+    return "status-neutral";
+  }
+
   async function loadOrders(){
     $("ordersMessage").textContent="A carregar encomendas...";
     $("ordersList").innerHTML="";
@@ -593,8 +702,8 @@ body{background-attachment:scroll!important}
               Data: ${escapeHTML(order.created_at)}
             </div>
             <div>
-              <span class="status">Pagamento: ${escapeHTML(order.payment_status)}</span>
-              <span class="status">Encomenda: ${escapeHTML(order.order_status)}</span>
+              <span class="status ${adminStatusClass(order.payment_status)}">Pagamento: ${escapeHTML(order.payment_status)}</span>
+              <span class="status ${adminStatusClass(order.order_status)}">Encomenda: ${escapeHTML(order.order_status)}</span>
             </div>
             ${actionButtons}
             <strong class="meta">Mensagem de confirmação enviada:</strong>
@@ -1126,9 +1235,10 @@ body{background-attachment:scroll!important}
       !item.classList.contains("admin-pagination-empty")
     );
 
+    const pageSize=(key==="ordersList"||key==="historyList")?3:adminListPageSize;
     let nav=document.getElementById("adminPagination-"+key);
 
-    if(entries.length<=adminListPageSize){
+    if(entries.length<=pageSize){
       entries.forEach(item=>item.style.display="");
       if(nav)nav.remove();
       adminListPageState(key).page=1;
@@ -1136,11 +1246,11 @@ body{background-attachment:scroll!important}
     }
 
     const state=adminListPageState(key);
-    const totalPages=Math.ceil(entries.length/adminListPageSize);
+    const totalPages=Math.ceil(entries.length/pageSize);
     state.page=Math.max(1,Math.min(state.page,totalPages));
 
-    const start=(state.page-1)*adminListPageSize;
-    const end=start+adminListPageSize;
+    const start=(state.page-1)*pageSize;
+    const end=start+pageSize;
 
     entries.forEach((item,index)=>{
       item.style.display=(index>=start&&index<end)?"":"none";
@@ -1522,7 +1632,7 @@ body{background-attachment:scroll!important}
     if(!target)return;
     const safeOrders=Array.isArray(orders)?orders:[];
     const safeProducts=Array.isArray(products)?products:[];
-    const palette=["#43844b","#8bbd58","#b5d96b","#245b35","#a6c99a","#6d9e78"];
+    const palette=["#20D6C5","#FFB547","#A78BFA","#FF6B8A","#FDE047","#60A5FA"];
 
     // Linha: soma diária das encomendas com pagamento aprovado.
     const daily={};
@@ -1644,7 +1754,7 @@ body{background-attachment:scroll!important}
       target.innerHTML=staff.map(person=>{
         const checks=keys.map(key=>'<label><input type="checkbox" data-perm="'+key+'" data-user-id="'+person.user_id+'" '+(person.permissions&&person.permissions[key]?"checked":"")+' '+(person.deleted_at?"disabled":"")+'>'+names[key]+'</label>').join("");
         const actions=person.deleted_at?"":'<button type="button" class="secondary" data-staff-action="save-permissions" data-user-id="'+person.user_id+'">Guardar permissões</button><button type="button" class="secondary" data-staff-action="toggle-active" data-active="'+(!person.active)+'" data-user-id="'+person.user_id+'">'+(person.active?"Desactivar":"Activar")+'</button><button type="button" class="secondary" data-staff-action="reset-password" data-user-id="'+person.user_id+'">Redefinir senha</button><button type="button" class="danger" data-staff-action="delete" data-user-id="'+person.user_id+'">Eliminar</button>';
-        return '<article class="staff-card"><div class="staff-head"><div><strong>'+escapeHTML(person.display_name)+'</strong><div class="admin-muted">'+(person.active?"Conta activa":"Conta desactivada")+(person.deleted_at?" · Eliminada logicamente":"")+' · Registado: '+localDate(person.created_at)+'</div></div><span class="status">'+(person.deleted_at?"ELIMINADO":person.active?"ACTIVO":"INACTIVO")+'</span></div><div class="admin-checks">'+checks+'</div><div class="staff-actions">'+actions+'</div></article>';
+        return '<article class="staff-card"><div class="staff-head"><div><strong>'+escapeHTML(person.display_name)+'</strong><div class="admin-muted">'+(person.active?"Conta activa":"Conta desactivada")+(person.deleted_at?" · Eliminada logicamente":"")+' · Registado: '+localDate(person.created_at)+'</div></div><span class="status '+(person.deleted_at?"status-rejected":person.active?"status-approved":"status-cancelled")+'">'+(person.deleted_at?"ELIMINADO":person.active?"ACTIVO":"INACTIVO")+'</span></div><div class="admin-checks">'+checks+'</div><div class="staff-actions">'+actions+'</div></article>';
       }).join("");
     }catch(error){target.textContent=error.message;}
   }
