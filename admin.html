@@ -103,6 +103,58 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
 @media(max-width:760px){.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-two{grid-template-columns:1fr}}
 @media(max-width:520px){#adminNavigation{display:grid;grid-template-columns:1fr 1fr}#adminNavigation button{width:100%;padding:10px 6px;font-size:12px}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .full{grid-column:auto}.admin-kpi{padding:12px}}
 @media(prefers-reduced-motion:reduce){.panel,.admin-view{animation:none!important}*,*:before,*:after{transition:none!important}}
+
+
+/* ALQUIMIA 3ZER0 — BUSINESS INTELLIGENCE */
+#adminPremiumShell{width:100%;max-width:1240px;margin:0 auto}
+.admin-view .panel{border:1px solid #e3ebdf;background:#fff}
+.admin-kpi{background:linear-gradient(145deg,#fff 0%,#f1f7ed 100%);border:1px solid #dce8d5;box-shadow:0 5px 18px rgba(35,83,46,.055);transition:transform .25s ease,box-shadow .25s ease}
+.admin-kpi:hover{transform:translateY(-3px);box-shadow:0 12px 25px rgba(35,83,46,.11)}
+.admin-kpi strong{letter-spacing:-.6px}
+.admin-card{border:1px solid #e1eadc;box-shadow:0 5px 20px rgba(35,83,46,.045);transition:transform .25s ease,border-color .25s ease}
+.admin-card:hover{border-color:#b8d0ad}
+.admin-bi-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.admin-bi-card{min-width:0;background:rgba(255,255,255,.92);border:1px solid #e0e9dc;border-radius:16px;padding:17px;box-shadow:0 7px 22px rgba(35,83,46,.055);overflow:hidden}
+.admin-bi-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.admin-bi-head h3{margin:0;color:#245b35;font-size:14px}
+.admin-bi-subtitle{font-size:11px;color:#81907d;margin-top:5px}
+.admin-bi-tag{white-space:nowrap;background:#edf5e9;color:#397044;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700}
+.admin-bi-chart{width:100%;height:auto;display:block;overflow:visible}
+.admin-bi-chart text{font-family:Arial,sans-serif;fill:#7c8978;font-size:10px}
+.admin-bi-line{fill:none;stroke:#43844b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:biDraw 1.35s ease forwards}
+.admin-bi-area{opacity:0;animation:biFade .8s ease .25s forwards}
+.admin-bi-dot{fill:#fff;stroke:#43844b;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:biPop .35s ease both}
+.admin-bi-donut{transition:stroke-dasharray .8s ease,stroke-dashoffset .8s ease}
+.admin-bi-legend{display:grid;gap:9px;margin-top:12px}
+.admin-bi-legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11px;color:#536450}
+.admin-bi-legend-dot{width:9px;height:9px;border-radius:50%}
+.admin-bi-legend strong{color:#245b35;font-size:11px}
+.admin-bi-empty{padding:24px 10px;text-align:center;color:#82907e;font-size:12px;background:#f7faf5;border-radius:11px}
+.admin-bi-bar{height:8px;background:#edf2e9;border-radius:20px;overflow:hidden;margin-top:6px}
+.admin-bi-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b8950,#a5c957);border-radius:20px;transition:width 1s cubic-bezier(.2,.75,.25,1)}
+.admin-bi-card .admin-bar-row{margin:14px 0}
+.admin-bi-card .admin-bar{height:8px}
+.admin-bi-card .admin-bar span{transition:width 1s cubic-bezier(.2,.75,.25,1)}
+#adminNavigation{position:sticky;top:8px;z-index:20;backdrop-filter:blur(14px);background:rgba(255,255,255,.94)}
+#adminNavigation button{transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
+#adminNavigation button:active,.staff-actions button:active{transform:scale(.97)}
+.admin-view{animation:biViewIn .32s ease both}
+@keyframes biDraw{to{stroke-dashoffset:0}}
+@keyframes biFade{to{opacity:.15}}
+@keyframes biPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes biViewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:761px) and (max-width:1000px){.admin-bi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-bi-grid>.admin-bi-card:first-child{grid-column:1/-1}}
+@media(max-width:760px){.admin-bi-grid{grid-template-columns:1fr}.admin-bi-card{padding:14px}}
+@media(max-width:520px){.admin-bi-head h3{font-size:13px}.admin-bi-card{border-radius:13px}.admin-bi-tag{font-size:9px;padding:4px 7px}}
+@media(prefers-reduced-motion:reduce){.admin-bi-line,.admin-bi-area,.admin-bi-dot,.admin-view{animation:none!important}.admin-bi-line{stroke-dasharray:none;stroke-dashoffset:0}.admin-bi-area{opacity:1}.admin-bi-bar span{transition:none!important}.admin-bi-card,.admin-kpi{transition:none!important}}
+
+
+/* Interacção do gráfico de barras */
+.admin-bi-column{transform-box:fill-box;transform-origin:center bottom;animation:biColumn .8s cubic-bezier(.2,.75,.25,1) both;transition:filter .2s ease,opacity .2s ease}
+.admin-bi-column:hover{filter:brightness(1.12);opacity:.82}
+.admin-bi-bars text{font-size:10px}
+@keyframes biColumn{from{transform:scaleY(.04);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.admin-bi-column{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1106,6 +1158,7 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
             </div>
           </div>
         </div>
+        <div class="admin-bi-grid" id="overviewCharts"></div>
       </section>
 
       <section id="adminView-sales" class="admin-view hidden"></section>
@@ -1248,6 +1301,7 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
       const goal=(report.goals||[]).find(g=>g.start_date<=end&&g.end_date>=start);
       $("overviewGoal").textContent=goal?money(goal.target_amount):"Sem meta";
       renderTopProducts($("overviewProducts"),report.top_products||[]);
+      renderBICharts($("overviewCharts"),report.orders||[],report.top_products||[]);
     }catch(error){$("overviewProducts").textContent=error.message;}
   }
 
@@ -1255,6 +1309,95 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
     if(!products.length){target.innerHTML='<div class="admin-empty">Ainda não existem vendas aprovadas neste período.</div>';return;}
     const max=Math.max(...products.map(p=>Number(p.quantity)||0),1);
     target.innerHTML=products.slice(0,6).map(p=>'<div class="admin-bar-row"><div><strong>'+escapeHTML(p.name||"Produto")+'</strong><div class="admin-bar"><span style="width:'+Math.max(3,(Number(p.quantity)||0)/max*100)+'%"></span></div></div><strong>'+(Number(p.quantity)||0)+'</strong></div>').join("");
+  }
+
+
+  function renderBICharts(target,orders,products){
+    if(!target)return;
+    const safeOrders=Array.isArray(orders)?orders:[];
+    const safeProducts=Array.isArray(products)?products:[];
+    const palette=["#43844b","#8bbd58","#b5d96b","#245b35","#a6c99a","#6d9e78"];
+
+    // Linha: soma diária das encomendas com pagamento aprovado.
+    const daily={};
+    safeOrders.forEach(order=>{
+      if(!order||!order.approved_at)return;
+      const day=String(order.approved_at).slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+      daily[day]=(daily[day]||0)+(Number(order.total)||0);
+    });
+    const days=Object.keys(daily).sort();
+    let lineHTML='<div class="admin-bi-card"><div class="admin-bi-head"><div><h3>Evolução das vendas</h3><div class="admin-bi-subtitle">Valor diário de pagamentos aprovados</div></div><span class="admin-bi-tag">LINHA</span></div>';
+    if(!days.length){
+      lineHTML+='<div class="admin-bi-empty">Ainda não existem vendas aprovadas neste período.</div>';
+    }else{
+      const values=days.map(day=>daily[day]);
+      const max=Math.max(...values,1);
+      const min=Math.min(...values,0);
+      const spread=max-min||1;
+      const left=28,right=572,top=16,bottom=142;
+      const points=values.map((value,index)=>{
+        const x=days.length===1?(left+right)/2:left+(right-left)*index/(days.length-1);
+        const y=bottom-(value-min)/spread*(bottom-top-12)-6;
+        return {x,y,value,day:days[index]};
+      });
+      const path=points.map((point,index)=>(index?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1)).join(" ");
+      const area=path+" L "+points[points.length-1].x+" "+bottom+" L "+points[0].x+" "+bottom+" Z";
+      const dots=points.filter((point,index)=>index===0||index===points.length-1||index===Math.floor(points.length/2)).map(point=>'<circle class="admin-bi-dot" cx="'+point.x+'" cy="'+point.y+'" r="4"><title>'+escapeHTML(point.day)+' · '+money(point.value)+'</title></circle>').join("");
+      const labelIndexes=[0,Math.floor((days.length-1)/2),days.length-1].filter((value,index,array)=>array.indexOf(value)===index);
+      const labels=labelIndexes.map(index=>'<text x="'+points[index].x+'" y="163" text-anchor="middle">'+escapeHTML(days[index].slice(5).replace("-","/"))+'</text>').join("");
+      lineHTML+='<svg class="admin-bi-chart" viewBox="0 0 600 176" role="img" aria-label="Evolução diária das vendas"><line x1="28" y1="142" x2="572" y2="142" stroke="#e7eee3"/><line x1="28" y1="80" x2="572" y2="80" stroke="#edf2e9" stroke-dasharray="4 5"/><path class="admin-bi-area" d="'+area+'" fill="#83b66b" opacity=".15"/><path class="admin-bi-line" d="'+path+'"/>'+dots+labels+'</svg>';
+      lineHTML+='<div class="admin-bi-subtitle">Total no período: <strong>'+money(values.reduce((sum,value)=>sum+value,0))+'</strong> · '+days.length+' dias com registos</div>';
+    }
+    lineHTML+='</div>';
+
+    // Barras: comparação das quantidades vendidas por produto.
+    const barItems=safeProducts
+      .filter(item=>(Number(item.quantity)||0)>0)
+      .slice(0,6);
+    const barMax=Math.max(...barItems.map(item=>Number(item.quantity)||0),1);
+    let barHTML='<div class="admin-bi-card"><div class="admin-bi-head"><div><h3>Desempenho dos produtos</h3><div class="admin-bi-subtitle">Comparação de unidades vendidas</div></div><span class="admin-bi-tag">BARRAS</span></div>';
+    if(!barItems.length){
+      barHTML+='<div class="admin-bi-empty">Sem produtos vendidos neste período.</div>';
+    }else{
+      const chartBars=barItems.map((item,index)=>{
+        const quantity=Number(item.quantity)||0;
+        const height=Math.max(3,quantity/barMax*105);
+        const x=45+index*88;
+        const y=132-height;
+        const label=String(item.name||"Produto");
+        const shortLabel=label.length>11?label.slice(0,10)+"…":label;
+        return '<g class="admin-bi-column-wrap"><rect class="admin-bi-column" x="'+x+'" y="'+y.toFixed(1)+'" width="42" height="'+height.toFixed(1)+'" rx="5" fill="'+palette[index%palette.length]+'" style="animation-delay:'+(index*.08)+'s"><title>'+escapeHTML(label)+' · '+quantity+' unidades</title></rect><text x="'+(x+21)+'" y="151" text-anchor="middle">'+escapeHTML(shortLabel)+'</text><text x="'+(x+21)+'" y="'+Math.max(12,y-7).toFixed(1)+'" text-anchor="middle" style="font-weight:bold;fill:#245b35">'+quantity+'</text></g>';
+      }).join("");
+      barHTML+='<svg class="admin-bi-chart admin-bi-bars" viewBox="0 0 600 170" role="img" aria-label="Comparação das quantidades vendidas por produto"><line x1="20" y1="132" x2="580" y2="132" stroke="#e7eee3"/>'+chartBars+'</svg><div class="admin-bi-subtitle">A comparação considera os seis produtos com maior quantidade vendida.</div>';
+    }
+    barHTML+='</div>';
+
+    // Círculo: proporção de unidades vendidas por produto.
+    const ranked=safeProducts.filter(item=>(Number(item.quantity)||0)>0).slice(0,6);
+    const total=ranked.reduce((sum,item)=>sum+(Number(item.quantity)||0),0);
+    let donutHTML='<div class="admin-bi-card"><div class="admin-bi-head"><div><h3>Distribuição por produto</h3><div class="admin-bi-subtitle">Proporção das unidades vendidas</div></div><span class="admin-bi-tag">CÍRCULO</span></div>';
+    if(!total){
+      donutHTML+='<div class="admin-bi-empty">Sem quantidades de produtos registadas neste período.</div>';
+    }else{
+      const circumference=2*Math.PI*43;
+      let offset=0;
+      const segments=ranked.map((item,index)=>{
+        const quantity=Number(item.quantity)||0;
+        const length=circumference*quantity/total;
+        const segment='<circle class="admin-bi-donut" cx="60" cy="60" r="43" fill="none" stroke="'+palette[index%palette.length]+'" stroke-width="15" stroke-dasharray="'+length.toFixed(2)+' '+(circumference-length).toFixed(2)+'" stroke-dashoffset="'+(-offset).toFixed(2)+'"><title>'+escapeHTML(item.name||"Produto")+' · '+quantity+'</title></circle>';
+        offset+=length;
+        return segment;
+      }).join("");
+      const legend=ranked.map((item,index)=>{
+        const quantity=Number(item.quantity)||0;
+        const percent=(quantity/total*100).toFixed(1).replace(".",",");
+        return '<div class="admin-bi-legend-item"><span class="admin-bi-legend-dot" style="background:'+palette[index%palette.length]+'"></span><span>'+escapeHTML(item.name||"Produto")+'</span><strong>'+percent+'% · '+quantity+'</strong></div>';
+      }).join("");
+      donutHTML+='<div style="display:grid;grid-template-columns:minmax(105px, .8fr) minmax(0,1.2fr);align-items:center;gap:12px"><svg viewBox="0 0 120 120" style="width:100%;max-width:160px;margin:auto" role="img" aria-label="Distribuição de unidades por produto"><circle cx="60" cy="60" r="43" fill="none" stroke="#edf2e9" stroke-width="15"/><g transform="rotate(-90 60 60)">'+segments+'</g><text x="60" y="57" text-anchor="middle" style="font-size:15px;font-weight:bold;fill:#245b35">'+total+'</text><text x="60" y="70" text-anchor="middle" style="font-size:8px">UNIDADES</text></svg><div class="admin-bi-legend">'+legend+'</div></div>';
+    }
+    donutHTML+='</div>';
+    target.innerHTML=lineHTML+barHTML+donutHTML;
   }
 
   function selectedStaffPermissions(form){
@@ -1360,6 +1503,8 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
       const data=await api("/api/admin?action=reports&start_date="+encodeURIComponent(start)+"&end_date="+encodeURIComponent(end));
       const goals=data.goals||[];
       target.innerHTML='<div class="admin-grid"><div class="admin-kpi"><small>Total de vendas aprovadas</small><strong>'+money(data.total_sales)+'</strong></div><div class="admin-kpi"><small>Encomendas aprovadas</small><strong>'+(Number(data.approved_orders)||0)+'</strong></div></div><div class="admin-two"><div class="admin-card"><h3>Produtos mais vendidos</h3><div id="reportProducts"></div></div><div class="admin-card"><h3>Metas no período</h3>'+(goals.length?goals.map(g=>'<p class="meta"><strong>'+escapeHTML(g.label)+'</strong><br>'+escapeHTML(g.start_date)+' — '+escapeHTML(g.end_date)+'<br>Objectivo: '+money(g.target_amount)+'</p>').join(""):'<div class="admin-empty">Sem metas neste período.</div>')+'</div></div><div class="admin-card" style="margin-top:14px"><h3>Encomendas aprovadas</h3><div id="reportOrders"></div></div>';
+      target.insertAdjacentHTML("afterbegin",'<div class="admin-bi-grid" id="reportCharts"></div>');
+      renderBICharts($("reportCharts"),data.orders||[],data.top_products||[]);
       renderTopProducts($("reportProducts"),data.top_products||[]);
       const orders=data.orders||[];
       $("reportOrders").innerHTML=orders.length?orders.map(o=>'<div class="history-entry"><strong>'+escapeHTML(o.order_code||o.id)+'</strong><div class="meta">'+localDate(o.approved_at)+' · '+money(o.total)+' · Aprovado por: '+escapeHTML(o.approved_by_name||"—")+'</div></div>').join(""):'<div class="admin-empty">Nenhuma encomenda aprovada neste período.</div>';
