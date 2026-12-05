@@ -156,6 +156,212 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
 @keyframes biColumn{from{transform:scaleY(.04);opacity:.35}to{transform:scaleY(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.admin-bi-column{animation:none!important}}
 </style>
+<style id="alquimia-glass-theme">
+:root{
+--glass-border:rgba(218,255,232,.2);
+--glass-shadow:0 18px 48px rgba(0,24,15,.25);
+}
+html{background:#062b20}
+body{
+color:#f4fff7!important;
+background:
+radial-gradient(ellipse at 12% 8%,rgba(66,190,119,.34),transparent 34%),
+radial-gradient(ellipse at 88% 24%,rgba(23,133,83,.32),transparent 32%),
+linear-gradient(135deg,#041f19,#073b2b 50%,#062b20)!important;
+background-attachment:fixed!important;
+}
+header{
+color:white!important;
+background:linear-gradient(115deg,rgba(5,49,35,.9),rgba(15,112,72,.78),rgba(7,62,44,.9))!important;
+border:1px solid var(--glass-border)!important;
+border-radius:0 0 24px 24px!important;
+backdrop-filter:blur(18px);
+}
+header h1,header p{color:white!important}
+.panel,.admin-view .panel,.admin-card,.staff-card,.security-entry,.admin-bi-card{
+color:#f4fff7!important;
+background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.055))!important;
+border:1px solid var(--glass-border)!important;
+border-radius:18px!important;
+box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.1)!important;
+backdrop-filter:blur(18px) saturate(135%);
+}
+.panel h2,.panel h3,.admin-card h3,.admin-bi-head h3,.staff-head strong{color:#d8ffe6!important}
+.panel p,.panel label,.admin-muted,.admin-bi-subtitle,.admin-kpi small{color:rgba(239,255,245,.8)!important}
+.admin-kpi{
+color:white!important;
+background:linear-gradient(145deg,rgba(33,153,94,.36),rgba(255,255,255,.075))!important;
+border:1px solid rgba(193,255,216,.24)!important;
+border-radius:17px!important;
+box-shadow:0 12px 30px rgba(0,20,12,.2)!important;
+backdrop-filter:blur(16px);
+}
+.admin-kpi strong,.admin-bi-legend strong{color:#baffd1!important}
+.admin-bi-tag{background:rgba(157,255,190,.15)!important;color:#c9ffda!important}
+.admin-bi-empty,.admin-empty{color:#effff5!important;background:rgba(255,255,255,.075)!important}
+.admin-bi-legend-item{color:#effff5!important}
+.admin-bi-chart text,.admin-bi-bars text{fill:rgba(240,255,246,.8)!important}
+.admin-bi-line{stroke:#a5f5c3!important}
+.admin-bi-dot{fill:#effff4!important;stroke:#48d58b!important}
+.admin-bi-bar,.admin-bar{background:rgba(255,255,255,.14)!important}
+.admin-bi-bar span,.admin-bar span{background:linear-gradient(90deg,#35b978,#b5ffd0)!important}
+#adminNavigation{
+background:rgba(4,48,34,.78)!important;
+border:1px solid var(--glass-border)!important;
+border-radius:17px!important;
+backdrop-filter:blur(20px);
+}
+#adminNavigation button{
+color:#e9fff1!important;
+background:rgba(255,255,255,.08)!important;
+border:1px solid rgba(220,255,234,.16)!important;
+border-radius:12px!important;
+}
+#adminNavigation button.active{
+color:#063522!important;
+background:linear-gradient(135deg,#baffd1,#54d68e)!important;
+border-color:#a6f5c1!important;
+}
+input,select,textarea,.history-tools input,.history-tools select,.admin-form-grid input{
+color:#f4fff7!important;
+background:rgba(2,39,28,.55)!important;
+border:1px solid rgba(207,255,224,.24)!important;
+border-radius:11px!important;
+}
+input::placeholder,textarea::placeholder{color:rgba(226,255,237,.55)!important}
+input:focus,select:focus,textarea:focus{border-color:#75e6a2!important;box-shadow:0 0 0 3px rgba(79,213,133,.15)!important}
+select option{color:#123c2b;background:#f4fff7}
+.order,.history-entry,.catalog-product,.catalog-preview{
+color:#f5fff8!important;
+background:rgba(255,255,255,.075)!important;
+border:1px solid rgba(218,255,232,.17)!important;
+border-radius:14px!important;
+}
+.order h3,.history-entry h3,.catalog-product-info strong{color:#d4ffe3!important}
+.meta,.sms,.status,.history-reason{color:rgba(241,255,247,.82)!important}
+.admin-form-grid label,.admin-checks label,.catalog-checks label{color:#f4fff8!important}
+button{border-radius:11px!important;transition:filter .2s,transform .2s!important}
+button:active{transform:scale(.98)}
+@media(max-width:760px){
+body{background-attachment:scroll!important}
+.panel,.admin-card,.admin-bi-card,.staff-card,.security-entry{border-radius:15px!important}
+#adminNavigation{top:4px;padding:9px;gap:7px}
+}
+
+</style>
+<style id="alquimia-shine-loop">
+
+/* ALQUIMIA 3ZER0 — CONTINUOUS GLASS SHINE */
+
+.admin-kpi,
+.admin-card,
+.admin-bi-card,
+.staff-card,
+.security-entry,
+.order,
+.history-entry,
+.catalog-product{
+ position:relative;
+ overflow:hidden;
+ isolation:isolate;
+}
+
+.admin-kpi::after,
+.admin-card::after,
+.admin-bi-card::after,
+.staff-card::after,
+.security-entry::after,
+.order::after,
+.history-entry::after,
+.catalog-product::after{
+ content:"";
+ position:absolute;
+ z-index:2;
+ top:-60%;
+ left:-85%;
+ width:48%;
+ height:220%;
+ pointer-events:none;
+ background:linear-gradient(
+  105deg,
+  transparent 0%,
+  rgba(255,255,255,0) 30%,
+  rgba(194,255,215,.10) 43%,
+  rgba(230,255,239,.38) 50%,
+  rgba(166,255,196,.12) 57%,
+  rgba(255,255,255,0) 70%,
+  transparent 100%
+ );
+ transform:skewX(-18deg);
+ animation:alquimiaGlassShine 7s ease-in-out infinite;
+}
+
+.admin-kpi:nth-child(2)::after,
+.admin-card:nth-child(2)::after,
+.admin-bi-card:nth-child(2)::after{animation-delay:1.4s}
+
+.admin-kpi:nth-child(3)::after,
+.admin-card:nth-child(3)::after,
+.admin-bi-card:nth-child(3)::after{animation-delay:2.8s}
+
+.admin-kpi:nth-child(4)::after,
+.admin-card:nth-child(4)::after{animation-delay:4.2s}
+
+@keyframes alquimiaGlassShine{
+ 0%,15%{left:-85%;opacity:0}
+ 22%{opacity:.9}
+ 55%{left:145%;opacity:.65}
+ 65%,100%{left:145%;opacity:0}
+}
+
+.admin-kpi{
+ animation:alquimiaGlassPulse 5s ease-in-out infinite;
+}
+
+.admin-bi-line{
+ filter:drop-shadow(0 0 3px rgba(133,255,180,.55));
+}
+
+.admin-bi-dot{
+ filter:drop-shadow(0 0 5px rgba(122,255,170,.8));
+}
+
+.admin-bi-donut{
+ filter:drop-shadow(0 0 4px rgba(135,255,180,.25));
+}
+
+#adminNavigation button.active{
+ box-shadow:0 0 14px rgba(116,255,165,.25);
+ animation:alquimiaActiveGlow 3s ease-in-out infinite;
+}
+
+@keyframes alquimiaGlassPulse{
+ 0%,100%{box-shadow:0 12px 30px rgba(0,20,12,.2)}
+ 50%{box-shadow:0 15px 36px rgba(44,211,119,.24)}
+}
+
+@keyframes alquimiaActiveGlow{
+ 0%,100%{filter:brightness(1)}
+ 50%{filter:brightness(1.13)}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .admin-kpi::after,
+ .admin-card::after,
+ .admin-bi-card::after,
+ .staff-card::after,
+ .security-entry::after,
+ .order::after,
+ .history-entry::after,
+ .catalog-product::after,
+ .admin-kpi,
+ #adminNavigation button.active{
+  animation:none!important;
+ }
+}
+
+
+</style>
 </head>
 <body>
 <header>
