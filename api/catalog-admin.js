@@ -172,6 +172,7 @@ module.exports = async function handler(req, res) {
 
     if (action === "create_upload") {
       const contentType = String(body.content_type || "").toLowerCase();
+      const folder = String(body.folder || "products").trim();
 
       const extensions = {
         "image/jpeg": "jpg",
@@ -185,12 +186,18 @@ module.exports = async function handler(req, res) {
         });
       }
 
+      if (!["products", "categories"].includes(folder)) {
+        return reply(res, 400, {
+          error: "Pasta de carregamento inválida."
+        });
+      }
+
       const filename =
         Date.now() + "-" +
         crypto.randomBytes(8).toString("hex") +
         "." + extensions[contentType];
 
-      const filePath = "products/" + filename;
+      const filePath = folder + "/" + filename;
       const encodedPath = filePath
         .split("/")
         .map(encodeURIComponent)
@@ -256,6 +263,16 @@ module.exports = async function handler(req, res) {
       const sortOrder = Number(body.sort_order ?? 0);
       const active = body.active !== false;
       const update = body.update === true;
+      const hasImageUrl = Object.prototype.hasOwnProperty.call(body, "image_url");
+      const imageUrl = hasImageUrl
+        ? (body.image_url ? String(body.image_url).trim() : null)
+        : undefined;
+
+      if (hasImageUrl && !validImageUrl(imageUrl)) {
+        return reply(res, 400, {
+          error: "O endereço da imagem da categoria é inválido."
+        });
+      }
 
       if (!validSlug(slug) || !name || name.length > 80) {
         return reply(res, 400, {
@@ -277,6 +294,8 @@ module.exports = async function handler(req, res) {
         updated_at: new Date().toISOString()
       };
 
+      if (hasImageUrl) record.image_url = imageUrl;
+
       const result = update
         ? await supabaseRequest(
             "categories?slug=eq." + encodeURIComponent(slug),
@@ -287,7 +306,8 @@ module.exports = async function handler(req, res) {
                 name,
                 sort_order: sortOrder,
                 active,
-                updated_at: record.updated_at
+                updated_at: record.updated_at,
+                ...(hasImageUrl ? { image_url: imageUrl } : {})
               })
             }
           )

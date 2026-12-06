@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
   try {
     const [categoriesResponse, productsResponse] = await Promise.all([
       fetch(
-        base + "/rest/v1/categories?select=slug,name,sort_order&active=eq.true&order=sort_order.asc",
+        base + "/rest/v1/categories?select=slug,name,sort_order,image_url&active=eq.true&order=sort_order.asc",
         { headers }
       ),
       fetch(

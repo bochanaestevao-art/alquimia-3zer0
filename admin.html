@@ -1003,10 +1003,19 @@ td{
               <label for="categorySort">Ordem</label>
               <input id="categorySort" type="number" min="0" value="0">
             </div>
+            <div class="full">
+              <label for="categoryImage">Imagem da categoria (JPEG, PNG ou WebP; máximo 5 MB)</label>
+              <input id="categoryImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <img id="categoryPreview" alt="Pré-visualização da categoria"
+                style="display:none;width:120px;height:90px;object-fit:cover;border-radius:12px;margin-top:10px">
+            </div>
           </div>
           <button type="submit" style="margin-top:12px">Criar categoria</button>
         </form>
+        <input id="categoryImagePicker" type="file"
+          accept="image/jpeg,image/png,image/webp" style="display:none">
         <div id="catalogCategories" class="meta"></div>
+        <button type="button" class="secondary" id="updateOfficialCategories" style="margin-top:12px">Actualizar nomes oficiais</button>
       </div>
     </section>
 
@@ -1315,6 +1324,8 @@ td{
   let catalogProducts=[];
   let catalogCategories=[];
   let previewObjectUrl="";
+  let selectedCategoryImageSlug="";
+  let categoryPreviewObjectUrl="";
 
   function catalogMessage(text,isError){
     const el=$("catalogMessage");
@@ -1346,8 +1357,17 @@ td{
 
     $("catalogCategories").innerHTML=catalogCategories.length
       ?catalogCategories.map(c=>
-        '<div class="status">'+escapeHTML(c.name)+
-        (c.active?" · Activa":" · Inactiva")+'</div>'
+        '<div class="status" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0;padding:10px">'+
+        (c.image_url
+          ?'<img src="'+escapeHTML(c.image_url)+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">'
+          :'<span style="width:64px;height:64px;border-radius:12px;background:#EEF0E7;display:grid;place-items:center;font-size:24px">🍽️</span>')+
+        '<span style="flex:1;min-width:130px"><strong>'+escapeHTML(c.name)+'</strong><br>'+
+        '<small>'+escapeHTML(c.slug)+(c.active?" · Activa":" · Inactiva")+'</small></span>'+
+        '<button type="button" class="secondary" data-category-image="'+escapeHTML(c.slug)+'">'+
+        (c.image_url?"Alterar imagem":"Adicionar imagem")+'</button>'+
+        '<button type="button" class="secondary" data-category-toggle="'+escapeHTML(c.slug)+'" data-active="'+(!c.active)+'">'+
+        (c.active?"Desactivar categoria":"Activar categoria")+
+        '</button></div>'
       ).join("")
       :"Ainda não existem categorias.";
 
@@ -1363,7 +1383,7 @@ td{
           '<div class="actions">'+
           '<button type="button" class="secondary" data-product-edit="'+escapeHTML(p.id)+'">Editar</button>'+
           '<button type="button" class="secondary" data-product-availability="'+escapeHTML(p.id)+'" data-available="'+(!p.available)+'">'+
-          (p.available?"Desactivar":"Activar")+'</button></div></div></article>';
+          (p.available?"Desactivar produto":"Activar produto")+'</button></div></div></article>';
       }).join("")
       :'<div class="empty">Ainda não existem produtos.</div>';
   }
@@ -1385,7 +1405,7 @@ td{
     }
   }
 
-  async function uploadProductImage(file){
+  async function uploadCatalogImage(file,folder){
     if(!file) return "";
     const allowed=["image/jpeg","image/png","image/webp"];
     if(!allowed.includes(file.type)){
@@ -1401,7 +1421,8 @@ td{
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         action:"create_upload",
-        content_type:file.type
+        content_type:file.type,
+        folder:folder||"products"
       })
     });
 
@@ -1423,6 +1444,10 @@ td{
     return signed.public_url;
   }
 
+  async function uploadProductImage(file){
+    return uploadCatalogImage(file,"products");
+  }
+
   $("productImage").addEventListener("change",()=>{
     const file=$("productImage").files[0];
     if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
@@ -1434,6 +1459,21 @@ td{
     previewObjectUrl=URL.createObjectURL(file);
     $("productPreview").src=previewObjectUrl;
     $("productPreview").style.display="block";
+  });
+
+  $("categoryImage").addEventListener("change",()=>{
+    const file=$("categoryImage").files[0];
+    const preview=$("categoryPreview");
+    if(categoryPreviewObjectUrl) URL.revokeObjectURL(categoryPreviewObjectUrl);
+    categoryPreviewObjectUrl="";
+    if(!file){
+      preview.style.display="none";
+      preview.removeAttribute("src");
+      return;
+    }
+    categoryPreviewObjectUrl=URL.createObjectURL(file);
+    preview.src=categoryPreviewObjectUrl;
+    preview.style.display="block";
   });
 
   $("productClearButton").addEventListener("click",clearProductForm);
@@ -1482,6 +1522,86 @@ td{
         catalogMessage(error.message,true);
         toggle.disabled=false;
       }
+    }
+  });
+
+
+  $("catalogCategories").addEventListener("click",async event=>{
+    const imageButton=event.target.closest("[data-category-image]");
+    if(imageButton){
+      selectedCategoryImageSlug=imageButton.dataset.categoryImage||"";
+      $("categoryImagePicker").value="";
+      $("categoryImagePicker").click();
+      return;
+    }
+
+    const toggle=event.target.closest("[data-category-toggle]");
+    if(!toggle||toggle.disabled)return;
+
+    const category=catalogCategories.find(
+      item=>item.slug===toggle.dataset.categoryToggle
+    );
+    if(!category)return;
+
+    const nextActive=toggle.dataset.active==="true";
+    toggle.disabled=true;
+
+    try{
+      await api("/api/catalog-admin",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"save_category",
+          update:true,
+          slug:category.slug,
+          name:category.name,
+          sort_order:Number(category.sort_order)||0,
+          active:nextActive
+        })
+      });
+
+      await loadCatalogAdmin();
+      catalogMessage(
+        nextActive
+          ?"Categoria activada com sucesso."
+          :"Categoria desactivada. Os produtos associados deixam de aparecer no site."
+      );
+    }catch(error){
+      catalogMessage(error.message,true);
+      toggle.disabled=false;
+    }
+  });
+
+  $("categoryImagePicker").addEventListener("change",async()=>{
+    const file=$("categoryImagePicker").files[0];
+    const slug=selectedCategoryImageSlug;
+    selectedCategoryImageSlug="";
+    if(!file||!slug)return;
+
+    const category=catalogCategories.find(item=>item.slug===slug);
+    if(!category)return;
+
+    try{
+      const imageUrl=await uploadCatalogImage(file,"categories");
+      await api("/api/catalog-admin",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          action:"save_category",
+          update:true,
+          slug:category.slug,
+          name:category.name,
+          sort_order:Number(category.sort_order)||0,
+          active:category.active!==false,
+          image_url:imageUrl
+        })
+      });
+      await loadCatalogAdmin();
+      catalogMessage("Imagem da categoria actualizada com sucesso.");
+    }catch(error){
+      catalogMessage(error.message,true);
+    }finally{
+      $("categoryImagePicker").value="";
     }
   });
 
@@ -1536,6 +1656,11 @@ td{
     const button=$("categoryForm").querySelector("button");
     button.disabled=true;
     try{
+      const file=$("categoryImage").files[0];
+      const imageUrl=file
+        ?await uploadCatalogImage(file,"categories")
+        :null;
+
       await api("/api/catalog-admin",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
@@ -1545,15 +1670,90 @@ td{
           slug:$("categorySlug").value.trim().toLowerCase(),
           name:$("categoryName").value.trim(),
           sort_order:Number($("categorySort").value),
-          active:true
+          active:true,
+          ...(imageUrl?{image_url:imageUrl}:{})
         })
       });
       $("categoryForm").reset();
       $("categorySort").value="0";
+      $("categoryPreview").style.display="none";
+      $("categoryPreview").removeAttribute("src");
+      if(categoryPreviewObjectUrl){
+        URL.revokeObjectURL(categoryPreviewObjectUrl);
+        categoryPreviewObjectUrl="";
+      }
       await loadCatalogAdmin();
       catalogMessage("Categoria criada com sucesso.");
     }catch(error){
       catalogMessage(error.message,true);
+    }finally{
+      button.disabled=false;
+    }
+  });
+
+
+  $("updateOfficialCategories").addEventListener("click",async()=>{
+    const button=$("updateOfficialCategories");
+    if(button.disabled)return;
+
+    const officialCategories=[
+      {slug:"lanches",name:"Snacks & Biscoitos Funcionais"},
+      {slug:"bolos",name:"Bolos Artesanais Funcionais"},
+      {slug:"combos",name:"Combos Alquimia"},
+      {slug:"refeicoes",name:"Refeições Vivas"},
+      {slug:"sumos-naturais",name:"Sumos Funcionais"},
+      {slug:"iogurtes-funcionais-ancestrais",name:"Iogurtes Funcionais Ancestrais"}
+    ];
+
+    button.disabled=true;
+    try{
+      catalogMessage("A verificar as categorias existentes no Supabase...");
+
+      const response=await api("/api/catalog-admin?action=categories");
+      const existing=Array.isArray(response.categories)?response.categories:[];
+      const updated=[];
+      const missing=[];
+      const failed=[];
+
+      for(const official of officialCategories){
+        const current=existing.find(category=>category.slug===official.slug);
+
+        if(!current){
+          missing.push(official.slug);
+          continue;
+        }
+
+        try{
+          await api("/api/catalog-admin",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+              action:"save_category",
+              update:true,
+              slug:official.slug,
+              name:official.name,
+              sort_order:Number.isInteger(Number(current.sort_order))
+                ?Number(current.sort_order):0,
+              active:current.active!==false
+            })
+          });
+          updated.push(official.name);
+        }catch(error){
+          failed.push(official.slug+": "+error.message);
+        }
+      }
+
+      await loadCatalogAdmin();
+
+      const details=[];
+      if(updated.length)details.push(updated.length+" categoria(s) actualizada(s)");
+      if(missing.length)details.push("Não encontradas: "+missing.join(", "));
+      if(failed.length)details.push("Falhas: "+failed.join(" | "));
+
+      const message=details.join(". ")||"Não foram encontradas categorias para actualizar.";
+      catalogMessage(message,missing.length>0||failed.length>0);
+    }catch(error){
+      catalogMessage("Não foi possível actualizar as categorias: "+error.message,true);
     }finally{
       button.disabled=false;
     }
