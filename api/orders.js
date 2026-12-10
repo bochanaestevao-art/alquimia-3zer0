@@ -1,9 +1,14 @@
 const crypto = require("crypto");
+const { db, promotionState } = require("./_lib/engagement");
 
 const PAYMENT_CONTACTS = {
   mpesa: "847455819",
   emola: "877455819"
 };
+
+function money(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
 
 function sanitizePaymentSms(value) {
   return String(value || "")
@@ -21,7 +26,9 @@ module.exports = async function handler(req, res) {
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Método não permitido." });
+    return res.status(405).json({
+      error: "Método não permitido."
+    });
   }
 
   try {
@@ -34,26 +41,44 @@ module.exports = async function handler(req, res) {
     const paymentMethod = body.paymentMethod;
     const paymentSms = sanitizePaymentSms(body.paymentSms);
 
-    if (customerName.length < 2 || customerName.length > 100)
-      return res.status(400).json({ error: "Nome inválido." });
+    if (customerName.length < 2 || customerName.length > 100) {
+      return res.status(400).json({
+        error: "Nome inválido."
+      });
+    }
 
-    if (!/^[+0-9\s()-]{8,20}$/.test(customerPhone))
-      return res.status(400).json({ error: "Contacto inválido." });
+    if (!/^[+0-9\s()-]{8,20}$/.test(customerPhone)) {
+      return res.status(400).json({
+        error: "Contacto inválido."
+      });
+    }
 
-    if (customerArea.length < 2 || customerArea.length > 120)
-      return res.status(400).json({ error: "Bairro inválido." });
+    if (customerArea.length < 2 || customerArea.length > 120) {
+      return res.status(400).json({
+        error: "Bairro inválido."
+      });
+    }
 
-    if (!["delivery", "pickup"].includes(fulfilment))
-      return res.status(400).json({ error: "Seleccione entrega ou levantamento." });
+    if (!["delivery", "pickup"].includes(fulfilment)) {
+      return res.status(400).json({
+        error: "Seleccione entrega ou levantamento."
+      });
+    }
 
-    if (!["mpesa", "emola"].includes(paymentMethod))
-      return res.status(400).json({ error: "Método de pagamento inválido." });
+    if (!["mpesa", "emola"].includes(paymentMethod)) {
+      return res.status(400).json({
+        error: "Método de pagamento inválido."
+      });
+    }
 
-    if (paymentSms.length < 15 || paymentSms.length > 5000)
-      return res.status(400).json({ error: "Cole o SMS completo de confirmação." });
+    if (paymentSms.length < 15 || paymentSms.length > 5000) {
+      return res.status(400).json({
+        error: "Cole o SMS completo de confirmação."
+      });
+    }
 
     const hasPaymentAmount =
-      /Transferiste\s+\d+(?:[.,]\d{1,2})?\s*MT/i.test(paymentSms);
+      /Transferiste\s+(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*MT/i.test(paymentSms);
 
     const hasPaymentIdentifier = paymentMethod === "emola"
       ? /ID\s+da\s+transa(?:c|ç)(?:a|ã)o\s+[A-Z0-9.]+/i.test(paymentSms)
@@ -65,8 +90,15 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 20)
-      return res.status(400).json({ error: "Carrinho inválido." });
+    if (
+      !Array.isArray(body.items) ||
+      body.items.length < 1 ||
+      body.items.length > 20
+    ) {
+      return res.status(400).json({
+        error: "Carrinho inválido."
+      });
+    }
 
     const requestedItems = [];
     const uniqueIds = new Set();
@@ -75,8 +107,13 @@ module.exports = async function handler(req, res) {
       const id = Number(item.id);
       const quantity = Number(item.quantity);
 
-      if (!Number.isInteger(id) || id < 1 ||
-          !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+      if (
+        !Number.isInteger(id) ||
+        id < 1 ||
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > 20
+      ) {
         return res.status(400).json({
           error: "Produto ou quantidade inválida."
         });
@@ -97,17 +134,35 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // Consultar a promoção directamente na base de dados.
+    const promotionRows = await db(
+      "promotion_settings?select=enabled,discount_percent,start_time,end_time,days_of_week,message,timezone&id=eq.1&limit=1"
+    );
+
+    if (!Array.isArray(promotionRows) || !promotionRows[0]) {
+      return res.status(502).json({
+        error: "Não foi possível validar a promoção. Tente novamente."
+      });
+    }
+
+    const promotion = promotionState(promotionRows[0]);
+
     // Consultar preços e disponibilidade directamente na base de dados.
     const ids = Array.from(uniqueIds);
+
     const productUrl = new URL(
       supabaseUrl.replace(/\/$/, "") + "/rest/v1/products"
     );
 
     productUrl.searchParams.set(
       "select",
-      "id,name,price,available"
+      "id,name,price,available,promotion_eligible"
     );
-    productUrl.searchParams.set("id", "in.(" + ids.join(",") + ")");
+
+    productUrl.searchParams.set(
+      "id",
+      "in.(" + ids.join(",") + ")"
+    );
 
     const productsResponse = await fetch(productUrl, {
       headers: {
@@ -123,8 +178,12 @@ module.exports = async function handler(req, res) {
     }
 
     const databaseProducts = await productsResponse.json();
+
     const productMap = new Map(
-      databaseProducts.map(product => [Number(product.id), product])
+      databaseProducts.map(product => [
+        Number(product.id),
+        product
+      ])
     );
 
     if (productMap.size !== uniqueIds.size) {
@@ -135,6 +194,8 @@ module.exports = async function handler(req, res) {
 
     const items = [];
     let subtotal = 0;
+    let originalSubtotal = 0;
+    let discountTotal = 0;
 
     for (const requested of requestedItems) {
       const product = productMap.get(requested.id);
@@ -145,26 +206,65 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      const unitPrice = Number(product.price);
+      const originalUnitPrice = money(product.price);
 
-      if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      if (
+        !Number.isFinite(originalUnitPrice) ||
+        originalUnitPrice < 0
+      ) {
         return res.status(502).json({
           error: "Preço inválido no catálogo. Contacte a loja."
         });
       }
 
-      subtotal += unitPrice * requested.quantity;
+      const discountPercent =
+        promotion.active && product.promotion_eligible === true
+          ? promotion.percent
+          : 0;
+
+      // Arredondar o preço unitário da mesma forma que o catálogo.
+      const unitPrice = money(
+        originalUnitPrice * (1 - discountPercent / 100)
+      );
+
+      const unitDiscount = money(
+        originalUnitPrice - unitPrice
+      );
+
+      const lineSubtotal = money(
+        unitPrice * requested.quantity
+      );
+
+      const lineOriginalSubtotal = money(
+        originalUnitPrice * requested.quantity
+      );
+
+      const lineDiscount = money(
+        unitDiscount * requested.quantity
+      );
+
+      subtotal = money(subtotal + lineSubtotal);
+      originalSubtotal = money(
+        originalSubtotal + lineOriginalSubtotal
+      );
+      discountTotal = money(discountTotal + lineDiscount);
 
       items.push({
         id: requested.id,
         name: product.name,
         quantity: requested.quantity,
-        unitPrice
+        unitPrice,
+        originalUnitPrice,
+        discountPercent,
+        discountAmount: unitDiscount,
+        lineDiscountAmount: lineDiscount
       });
     }
 
+    // A entrega permanece fixa e nunca recebe desconto.
     const deliveryFee = fulfilment === "delivery" ? 150 : 0;
-    const total = subtotal + deliveryFee;
+
+    const total = money(subtotal + deliveryFee);
 
     const orderCode =
       "ALQ-" + crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -210,9 +310,20 @@ module.exports = async function handler(req, res) {
       success: true,
       orderCode,
       status: "PENDING",
-      total
+      subtotal,
+      originalSubtotal,
+      discountTotal,
+      deliveryFee,
+      total,
+      promotion: {
+        active: promotion.active,
+        percent: promotion.percent
+      }
     });
+
   } catch (error) {
+    console.error("Erro ao processar encomenda:", error.message);
+
     return res.status(500).json({
       error: "Erro interno ao processar a encomenda."
     });

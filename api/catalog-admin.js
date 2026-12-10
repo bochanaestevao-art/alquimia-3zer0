@@ -345,6 +345,7 @@ module.exports = async function handler(req, res) {
         : [];
       const popular = body.popular === true;
       const available = body.available !== false;
+      const promotionEligible = body.promotion_eligible === true;
       const sortOrder = Number(body.sort_order ?? 0);
       const update = body.update === true;
 
@@ -381,6 +382,7 @@ module.exports = async function handler(req, res) {
         tags,
         popular,
         available,
+        promotion_eligible: promotionEligible,
         sort_order: sortOrder,
         updated_at: new Date().toISOString()
       };
@@ -402,6 +404,7 @@ module.exports = async function handler(req, res) {
                 tags,
                 popular,
                 available,
+                promotion_eligible: promotionEligible,
                 sort_order: sortOrder,
                 updated_at: record.updated_at
               })

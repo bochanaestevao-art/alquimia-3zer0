@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F7F4EA">
-<meta name="description" content="Alquimia 3zer0 — alimentação saudável, fresca e deliciosa.">
-<title>Alquimia 3zer0 | Sabor que faz bem</title>
+<meta name="description" content="Alquimia 3zero — alimentação saudável, fresca e deliciosa.">
+<title>Alquimia 3zero | Sabor que faz bem</title>
 <style>
 :root{--green:#173F32;--green2:#64866A;--lime:#C6A66A;--cream:#F7F4EA;--ink:#26352B;--muted:#6D776C;--white:#FFFFFF;--line:#E6E1D5;--shadow:0 22px 60px rgba(23,63,50,.13)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}body.lock{overflow:hidden}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
@@ -37,9 +37,113 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 @keyframes floatDish{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-15px) rotate(-2deg)}}@keyframes halo{0%,100%{transform:scale(.97)}50%{transform:scale(1.04)}}@keyframes leaf{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-18px) rotate(12deg)}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}@keyframes risePlate{from{opacity:0;transform:translateY(170px) scale(.65) rotate(-12deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}@keyframes fruitIn{from{opacity:0;transform:translateY(120px) rotate(-35deg) scale(.4)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:800px){.navlinks{gap:15px}.hero{grid-template-columns:1fr;padding-top:45px;gap:5px}.heroCopy{text-align:center}.heroCopy p{margin-left:auto;margin-right:auto}.heroCtas,.heroNote{justify-content:center}.heroVisual{min-height:370px}.heroDish{width:min(90%,460px)}.categoryStrip{grid-template-columns:repeat(2,1fr)}.products{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:1fr;max-width:540px;max-height:92vh;overflow:auto}.detailimg{min-height:260px;max-height:280px}.detailimg img{min-height:280px}.detailimg .foodemoji{font-size:130px}.detailcopy{padding:28px}.detailcopy h2{font-size:32px}.promoBox{padding:30px;align-items:flex-start;flex-direction:column}}
+
+/* FEEDBACK ALQUIMIA — ÁREA INTEGRADA */
+.feedbackSection{
+ display:none;position:fixed;inset:0;z-index:10050;
+ max-width:none;margin:0;padding:18px;
+ overflow-y:auto;background:#10271fdb;
+ backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)
+}
+.feedbackSection.is-open{display:block;animation:feedbackOverlayIn .35s ease both}
+.feedbackShell{
+ position:relative;max-width:1040px;margin:20px auto 35px;
+ padding:clamp(20px,4vw,42px);overflow:hidden;
+ border:1px solid #d8e5d3;border-radius:28px;
+ background:radial-gradient(circle at 12% 8%,#f5fbe9,transparent 40%),
+ linear-gradient(135deg,#fff 0%,#f2f7eb 55%,#fff9e8 100%);
+ box-shadow:0 30px 90px #0007
+}
+.feedbackClose{
+ position:absolute;right:17px;top:17px;z-index:5;
+ width:42px;height:42px;border:1px solid #d7e4d3;
+ border-radius:50%;background:#fff;color:#173f32;
+ font-size:23px;font-weight:800;cursor:pointer
+}
+.feedbackHero{
+ position:relative;margin:-5px -5px 25px;padding:35px 18px 30px;
+ border-radius:22px;text-align:center;color:#fff;
+ background:radial-gradient(circle at 80% 0%,#c6a66a55,transparent 35%),
+ linear-gradient(135deg,#123d2c,#176b40 65%,#123d2c);
+ overflow:hidden
+}
+.feedbackHero:after{
+ content:"";position:absolute;width:230px;height:230px;
+ border:1px solid #d8c18b55;border-radius:50%;
+ right:-90px;bottom:-170px;box-shadow:0 0 0 22px #d8c18b12,0 0 0 45px #d8c18b0b
+}
+.feedbackHero h2{position:relative;z-index:1;margin:0 0 9px;font-size:clamp(27px,5vw,43px);letter-spacing:-1.4px}
+.feedbackHero p{position:relative;z-index:1;max-width:580px;margin:auto;color:#e5eddf;font-size:13px;line-height:1.7}
+.feedbackCloseHint{display:block;margin-top:12px;color:#d9c99c;font-size:10px}
+.feedbackBlock{position:relative;margin:28px 0 0;padding:24px 0 0;border-top:1px solid #dce7d6}
+.feedbackBlockHead{text-align:center;margin-bottom:18px}
+.feedbackBlockHead span{color:#a7894e;font-size:10px;font-weight:900;letter-spacing:2px}
+.feedbackBlockHead h3{margin:5px 0;color:#173f32;font-size:clamp(21px,3vw,29px)}
+.feedbackBlockHead p{margin:0;color:#71806e;font-size:12px}
+.feedbackForm{display:block;max-width:650px;margin:0 auto;padding:22px;border:1px solid #dce8d5;border-radius:20px;background:#ffffffd9;box-shadow:0 15px 35px #173f3210}
+.feedbackForm label{display:block;margin:0 0 6px;color:#31513b;font-size:12px;font-weight:850}
+.feedbackForm input,.feedbackForm textarea{box-sizing:border-box;width:100%;margin-bottom:13px;padding:12px 14px;border:1px solid #dce5d2;border-radius:12px;background:#fcfdf9;color:#26352b;font:inherit;font-size:14px;outline:none}
+.feedbackForm textarea{min-height:110px;resize:vertical}
+.feedbackForm input:focus,.feedbackForm textarea:focus{border-color:#69a67c;box-shadow:0 0 0 3px #8fc69a30}
+.feedbackForm button{width:100%;border:0;border-radius:999px;padding:14px;background:linear-gradient(135deg,#176b40,#29965b);color:#fff;font-weight:900;cursor:pointer;transition:.25s}
+.feedbackForm button:hover{transform:translateY(-2px);box-shadow:0 9px 20px #176b4033}
+.feedbackForm button:disabled{opacity:.6;cursor:wait}
+.feedbackPrivacy{margin:0 0 13px;padding:11px;border-radius:11px;background:#edf4e9;color:#60735f;font-size:11px;line-height:1.6}
+.feedbackMessage{min-height:20px;margin-top:10px;color:#58715a;font-size:12px;text-align:center}
+.feedbackCarousel{position:relative;max-width:760px;margin:auto;padding:10px 48px 16px}
+.feedbackTicker{position:relative;display:block;min-height:155px;padding:30px 25px;border:1px solid #e0e9d9;border-radius:22px;background:#fff;box-shadow:0 18px 40px #173f3214;transform-style:preserve-3d}
+.feedbackTicker.feedbackSwap{animation:feedbackCardSwap .55s cubic-bezier(.2,.8,.2,1) both}
+.feedbackTicker p{margin:0;color:#405342;font-size:16px;line-height:1.8;text-align:center}
+.feedbackTicker strong{display:block;margin-top:14px;text-align:center;color:#176b40;font-size:12px}
+.feedbackTicker .feedbackQuote{position:absolute;left:17px;top:3px;color:#c6a66a;font-family:Georgia,serif;font-size:48px}
+.feedbackCarouselControls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:15px}
+.feedbackCarouselControls button,.feedbackPhotoControls button{
+ width:37px;height:37px;border:1px solid #cbdcc9;border-radius:50%;
+ background:#fff;color:#176b40;font-size:19px;font-weight:900;cursor:pointer
+}
+.feedbackDots{display:flex;align-items:center;justify-content:center;gap:7px}
+.feedbackDot{width:7px;height:7px;border:0;border-radius:20px;background:#cbd8c6;padding:0;cursor:pointer}
+.feedbackDot.active{width:23px;background:#176b40}
+.feedbackEmpty{padding:25px;border:1px dashed #cbdcc9;border-radius:17px;color:#71806e;text-align:center;font-size:13px}
+.feedbackGallery{position:relative;max-width:760px;margin:8px auto 0;padding:8px 0 22px}
+.feedbackPhotoStage{position:relative;height:clamp(230px,42vw,390px);max-width:620px;margin:auto;perspective:1000px;isolation:isolate}
+.feedbackPhotoCard{
+ position:absolute;left:50%;top:50%;width:min(54%,270px);height:82%;
+ object-fit:cover;border:7px solid #fff;border-radius:19px;
+ box-shadow:0 20px 45px #173f3240;
+ transition:transform .75s cubic-bezier(.2,.8,.2,1),opacity .65s,filter .65s;
+ transform-origin:center center
+}
+.feedbackPhotoCard.photo-center{z-index:3;transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}
+.feedbackPhotoCard.photo-left{z-index:2;transform:translate(-105%,-47%) rotate(-10deg) scale(.83);opacity:.78;filter:saturate(.8)}
+.feedbackPhotoCard.photo-right{z-index:1;transform:translate(5%,-48%) rotate(10deg) scale(.78);opacity:.7;filter:saturate(.75)}
+.feedbackPhotoCard.photo-hidden{z-index:0;transform:translate(-50%,-45%) rotate(0) scale(.55);opacity:0}
+.feedbackPhotoControls{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:12px}
+.feedbackPhotoCounter{min-width:65px;color:#647563;font-size:11px;text-align:center}
+.feedbackPhotoCaption{text-align:center;margin-top:10px;color:#a1844b;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.feedbackSection .feedbackPhoto{display:block}
+@keyframes feedbackOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes feedbackCardSwap{0%{opacity:.25;transform:perspective(800px) rotateY(9deg) translateX(18px)}100%{opacity:1;transform:perspective(800px) rotateY(0) translateX(0)}}
+@media(max-width:560px){
+ .feedbackSection{padding:7px}
+ .feedbackShell{margin:5px auto 15px;padding:17px 13px;border-radius:21px}
+ .feedbackHero{padding:34px 12px 25px;margin-top:25px}
+ .feedbackClose{right:10px;top:10px;width:36px;height:36px}
+ .feedbackForm{padding:16px}
+ .feedbackCarousel{padding:8px 3px 14px}
+ .feedbackTicker{min-height:145px;padding:28px 17px}
+ .feedbackTicker p{font-size:14px}
+ .feedbackPhotoStage{height:260px}
+ .feedbackPhotoCard{width:57%;height:78%;border-width:5px;border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .feedbackSection.is-open,.feedbackTicker.feedbackSwap{animation:none!important}
+ .feedbackPhotoCard{transition:none!important}
+}
+
 @media(max-width:560px){.navinner{padding:11px 16px}.brand{font-size:16px}.brandmark{width:33px;height:33px}.menuToggle{display:block}.navlinks{display:none;position:absolute;top:62px;left:12px;right:12px;padding:14px;background:#fbfdf5;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:2px}.navlinks.open{display:flex}.navlinks a{padding:11px}.cartbtn{padding:10px 12px;font-size:12px}.hero{padding:40px 18px 28px}.hero h1{letter-spacing:-3px}.hero p{font-size:14px}.heroVisual{min-height:300px}.sticker{width:82px;height:82px;font-size:10px}.sticker b{font-size:20px}.section{padding:40px 18px}.sectionhead{align-items:flex-start;flex-direction:column}.sectionhead p{max-width:none}.categoryStrip{gap:9px}.category{padding:13px 11px;gap:9px;border-radius:17px}.catIcon{width:40px;height:40px;font-size:21px;border-radius:13px}.category strong{font-size:12px}.category small{font-size:10px}.menuSection{padding:42px 0}.menuInner{padding:0 18px}.products{grid-template-columns:1fr 1fr;gap:10px}.product{border-radius:17px}.productpic{height:145px}.productpic .foodemoji{font-size:75px}.productbody{padding:12px}.productbody h3{font-size:13px}.productbody p{font-size:10px;min-height:43px}.price{font-size:16px}.productfoot{margin-top:10px}.view{width:33px;height:33px}.tag{top:8px;left:8px;font-size:9px;padding:5px 8px}.promo{padding:0 18px;margin:38px auto}.promoBox{border-radius:22px;padding:25px}.promoBox:after{right:0;font-size:120px}.footinner{align-items:flex-start;flex-direction:column}.intro h1{letter-spacing:-3px}.introplate{width:min(82vw,350px)}.skipintro{bottom:15px;right:15px}.detailactions{align-items:stretch}.addbtn{min-width:0}.overlay{padding:10px}.detail{border-radius:20px}.detailcopy{padding:22px}.detailprice{font-size:29px}}
 
-/* Checkout Alquimia 3zer0 */
+/* Checkout Alquimia 3zero */
 .cartcheckout{padding:4px 0 16px}.cartcheckout .addbtn{width:100%;}
 .detailactions{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%}.detailactions .qty{align-self:flex-start}.detailactions .addbtn,.detailactions .buyNowBtn{display:block;width:100%;min-width:0;flex:none;box-sizing:border-box;min-height:50px;padding:14px 18px;white-space:normal;text-align:center}.buyNowBtn{border:1px solid var(--green);border-radius:999px;background:#edf5dc;color:var(--green);font-weight:900;transition:.25s}.buyNowBtn:hover{background:#dcebbb;transform:translateY(-2px)}
 .cartqty{display:flex;align-items:center;gap:7px;margin-top:7px}.cartqty button{width:25px;height:25px;border:0;border-radius:50%;background:#edf4df;color:var(--green);font-weight:900}.cartqty span{font-size:12px;font-weight:900;color:var(--green)}
@@ -47,15 +151,15 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 @media(max-width:560px){.checkoutPanel{padding:17px;border-radius:19px}.checkoutGrid{grid-template-columns:1fr;gap:0}.choiceRow{grid-template-columns:1fr 1fr}.checkoutHead h2{font-size:21px}.payNumber strong{font-size:19px}.checkoutActions{flex-direction:column}}
 
 
-/* Assistente de vendas Alquimia 3zer0 — adição isolada */
-.alqBotFab{position:fixed;right:20px;bottom:20px;z-index:95;border:0;border-radius:999px;background:var(--green);color:#fff;padding:14px 18px;font-weight:900;box-shadow:0 12px 30px #102e1744;display:flex;align-items:center;gap:9px}
-.alqBotPanel{position:fixed;right:20px;bottom:82px;width:min(365px,calc(100vw - 28px));height:min(520px,calc(100vh - 115px));z-index:96;background:#fbfdf5;border:1px solid #dce7cf;border-radius:22px;box-shadow:0 24px 70px #102e1740;display:none;overflow:hidden;flex-direction:column}
+/* Assistente de vendas Alquimia 3zero — adição isolada */
+.alqBotFab{position:fixed;right:12px;bottom:7px;z-index:95;border:0;border-radius:999px;background:var(--green);color:#fff;padding:9px 13px;font-size:12px;font-weight:900;box-shadow:0 8px 22px #102e1744;display:flex;align-items:center;gap:6px}
+.alqBotPanel{position:fixed;right:12px;bottom:61px;width:min(365px,calc(100vw - 28px));height:min(520px,calc(100vh - 85px));z-index:96;background:#fbfdf5;border:1px solid #dce7cf;border-radius:22px;box-shadow:0 24px 70px #102e1740;display:none;overflow:hidden;flex-direction:column}
 .alqBotPanel.open{display:flex;animation:pop .22s ease-out}.alqBotHead{background:var(--green);color:#fff;padding:15px 17px;display:flex;align-items:center;justify-content:space-between}.alqBotHead strong{display:block;font-size:14px}.alqBotHead small{display:block;color:#d9e8c8;font-size:11px;margin-top:3px}.alqBotClose{border:0;background:#ffffff22;color:white;border-radius:50%;width:32px;height:32px;font-size:21px}
 .alqBotMessages{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}.alqBotMsg{max-width:90%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.5;white-space:pre-wrap}.alqBotMsg.bot{align-self:flex-start;background:#edf4df;color:#263b25;border-bottom-left-radius:5px}.alqBotMsg.user{align-self:flex-end;background:var(--green);color:white;border-bottom-right-radius:5px}.alqBotQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px}.alqBotQuick button{border:1px solid #d7e3ca;background:#fff;color:var(--green);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.alqBotForm{display:flex;gap:8px;padding:11px;border-top:1px solid #e5ebd9}.alqBotForm input{min-width:0;flex:1;border:1px solid #d8e2ce;border-radius:999px;padding:11px 13px;font:inherit;font-size:13px}.alqBotForm button{border:0;border-radius:50%;width:42px;height:42px;background:var(--green);color:white;font-weight:900}
-@media(max-width:560px){.alqBotFab{right:13px;bottom:13px;padding:12px 15px}.alqBotPanel{right:10px;bottom:72px;width:calc(100vw - 20px);height:min(500px,calc(100vh - 95px))}}
+@media(max-width:560px){.alqBotFab{right:10px;bottom:4px;padding:8px 11px;font-size:11px;gap:5px}.alqBotPanel{right:10px;bottom:54px;width:calc(100vw - 20px);height:min(500px,calc(100vh - 75px))}}
 
 
-/* CONFIRMACAO PREMIUM ALQUIMIA 3ZER0 */
+/* CONFIRMACAO PREMIUM ALQUIMIA 3zero */
 .checkoutOverlay.success-mode{background:#fff;backdrop-filter:none;padding:0}
 .checkoutPanel.success-mode{width:100%;height:100%;max-height:100%;overflow-y:auto;border-radius:0;padding:clamp(20px,5vw,54px);background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center}
 .successOrder.show{width:min(680px,100%);margin:auto;display:flex;flex-direction:column;align-items:center;gap:24px;padding:12px 0 30px;text-align:center}
@@ -106,7 +210,7 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 .proofWarningCard small{display:block;color:#64804c;font-size:12px;line-height:1.5;font-weight:700}
 
 
-/* EXPERIENCIA 3D ALQUIMIA 3ZER0 */
+/* EXPERIENCIA 3D ALQUIMIA 3zero */
 .checkoutPanel.success-mode {
  background:#fff!important;
 }
@@ -291,7 +395,7 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 }
 
 
-/* Logotipos oficiais Alquimia 3zer0 */
+/* Logotipos oficiais Alquimia 3zero */
 .brandLogo {
   display:block;
   width:190px;
@@ -1341,18 +1445,400 @@ footer{background:#173F32}
   width:17px;
   height:21px;
 }
+
+/* ALQUIMIA 3zero — PROMOÇÃO E FEEDBACK */
+.navactions{flex-direction:column;align-items:stretch;gap:6px}
+.feedbackNavBtn{border:1px solid #23834f;border-radius:999px;padding:8px 14px;background:linear-gradient(135deg,#167342,#239653);color:#fff;font-size:12px;font-weight:900;box-shadow:0 7px 18px #16734230;transition:.25s}
+.feedbackNavBtn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #16734250}
+.promotionBar{display:none;position:relative;z-index:19;padding:11px 16px;text-align:center;color:#4a3510;background:linear-gradient(110deg,#f8e7a8,#fff5d3 48%,#e7c76e);border-bottom:1px solid #d2ad4f;box-shadow:0 5px 22px #9b752326}
+.promotionBar.active{display:block}
+.promotionBar strong{font-size:13px;letter-spacing:.4px}
+.promotionBar .promoCountdown{display:inline-block;margin-left:9px;padding:4px 9px;border-radius:99px;background:#fff9e8;color:#765516;font-size:11px;font-weight:900}
+.promotionBar .promoPercent{display:inline-block;margin-left:7px;color:#17633b;font-size:12px;font-weight:950}
+html.promo-active{--green:#76551a;--green2:#ad812d;--lime:#e5bd59;--cream:#fff9e9;--ink:#453719;--muted:#85734d;--line:#ead9ad;--shadow:0 22px 60px rgba(126,91,24,.15)}
+html.promo-active .nav{background:rgba(255,249,233,.94);border-color:#ead9ad}
+html.promo-active .topline{background:linear-gradient(90deg,#805b1c,#e9c66c,#fff1bd)}
+html.promo-active .menuSection{background:#f7edcf}
+html.promo-active .category,html.promo-active .product{border-color:#ead9ad}
+html.promo-active .category:hover{border-color:#c59b43}
+html.promo-active .heroHalo{background:radial-gradient(circle at 35% 28%,#fff4ca,#f1d995 45%,#d8b45d 75%,#b88b35)}
+html.promo-active .productpic{background:linear-gradient(140deg,#fff0c2,#e6cc87)}
+html.promo-active .cartbtn,html.promo-active .pillbtn,html.promo-active .addbtn{background:#79591d}
+html.promo-active .filter.active,html.promo-active .filter:hover{background:#79591d;border-color:#79591d}
+html.promo-active footer{background:#5d461b}
+#promotionConfetti{position:fixed;inset:0;width:100%;height:100%;z-index:18;pointer-events:none}
+.feedbackSection{max-width:1180px;margin:45px auto 65px;padding:0 24px}
+.feedbackShell{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid #d8e5d3;border-radius:30px;background:radial-gradient(circle at 12% 8%,#f5fbe9,transparent 40%),linear-gradient(135deg,#fff 0%,#f2f7eb 55%,#fff9e8 100%);box-shadow:0 24px 65px #173f3218}
+.feedbackShell:before{content:"";position:absolute;width:300px;height:300px;right:-120px;top:-150px;border:1px solid #c6a66a55;border-radius:50%;box-shadow:0 0 0 22px #c6a66a0d,0 0 0 48px #c6a66a0a;pointer-events:none}
+.feedbackHead{text-align:center;position:relative;z-index:1}
+.feedbackHead h2{margin:9px 0;color:#173f32;font-size:clamp(28px,4vw,43px);letter-spacing:-1.8px}
+.feedbackHead p{margin:0 auto 20px;max-width:560px;color:#71806e;font-size:13px;line-height:1.7}
+.feedbackOpenBtn{border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(135deg,#176b40,#29965b);color:#fff;font-weight:950;box-shadow:0 12px 26px #176b4033;transition:.25s}
+.feedbackOpenBtn:hover{transform:translateY(-3px);box-shadow:0 16px 30px #176b4044}
+.feedbackTicker{position:relative;min-height:145px;max-width:760px;margin:25px auto 0;padding:23px;border:1px solid #e0e9d9;border-radius:22px;background:#ffffffd9;box-shadow:0 15px 35px #173f3210;display:none;transform-style:preserve-3d}
+.feedbackTicker.visible{display:block;animation:feedbackIn .7s cubic-bezier(.2,.8,.2,1) both}
+.feedbackTicker p{margin:0;color:#405342;font-size:16px;line-height:1.75;text-align:center}
+.feedbackTicker strong{display:block;margin-top:12px;text-align:center;color:#176b40;font-size:12px}
+.feedbackTicker .feedbackQuote{position:absolute;left:18px;top:8px;color:#c6a66a;font-family:Georgia,serif;font-size:42px}
+.feedbackPhotos{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px auto 0;max-width:850px}
+.feedbackPhoto{width:clamp(105px,18vw,165px);aspect-ratio:1;object-fit:cover;border:5px solid white;border-radius:17px;box-shadow:0 12px 26px #173f3228;transform:rotate(var(--tilt));animation:photoFloat 5s ease-in-out infinite}
+.feedbackPhoto:nth-child(2n){animation-delay:-2s}
+.feedbackPhoto:nth-child(3n){animation-delay:-3.5s}
+.feedbackForm{display:none;max-width:560px;margin:22px auto 0;padding:22px;border:1px solid #dce8d5;border-radius:20px;background:#fff;box-shadow:0 18px 45px #173f3218}
+.feedbackForm.open{display:block;animation:pop .35s ease both}
+.feedbackForm label{display:block;margin:0 0 6px;color:#31513b;font-size:12px;font-weight:850}
+.feedbackForm input,.feedbackForm textarea{width:100%;margin-bottom:13px;padding:12px 14px;border:1px solid #dce5d2;border-radius:12px;background:#fcfdf9;color:#26352b;font:inherit;font-size:14px;outline:none}
+.feedbackForm textarea{min-height:115px;resize:vertical}
+.feedbackForm input:focus,.feedbackForm textarea:focus{border-color:#69a67c;box-shadow:0 0 0 3px #8fc69a30}
+.feedbackForm button{width:100%;border:0;border-radius:999px;padding:13px;background:#176b40;color:#fff;font-weight:900}
+.feedbackForm button:disabled{opacity:.6;cursor:wait}
+.feedbackMessage{min-height:20px;margin-top:10px;color:#58715a;font-size:12px;text-align:center}
+@keyframes feedbackIn{from{opacity:0;transform:perspective(800px) rotateX(-9deg) translateY(15px)}to{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}}
+@keyframes photoFloat{0%,100%{transform:translateY(0) rotate(var(--tilt))}50%{transform:translateY(-8px) rotate(calc(var(--tilt) * -1))}}
+@media(max-width:560px){.navactions{gap:5px}.feedbackNavBtn{padding:7px 9px;font-size:10px}.cartbtn{font-size:11px}.feedbackSection{padding:0 16px;margin:30px auto 42px}.feedbackShell{padding:23px 15px;border-radius:22px}.feedbackTicker{padding:20px 14px;min-height:130px}.feedbackTicker p{font-size:14px}.promotionBar{padding:9px 8px}.promotionBar strong{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#promotionConfetti,.feedbackPhoto{display:none!important}.feedbackTicker.visible{animation:none!important}}
+
+</style>
+
+<style id="ALQUIMIA_FEEDBACK_PREMIUM_V2">
+/* FORMULÁRIO: nome, mensagem e submissão */
+.feedbackSection [hidden] {
+  display: none !important;
+}
+
+.feedbackSection .feedbackForm {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  gap: 15px;
+  width: 100%;
+  max-width: 100%;
+  margin: 22px 0 30px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid rgba(194, 157, 83, .32);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff, #f4f8f1);
+  box-shadow: 0 15px 38px rgba(13, 55, 35, .09);
+  position: relative;
+  overflow: hidden;
+}
+
+.feedbackSection .feedbackForm::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #174d32, #d5b36a, #174d32);
+}
+
+.feedbackSection .feedbackForm label {
+  display: block;
+  color: #17452f;
+  font-size: .9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.feedbackSection .feedbackForm input,
+.feedbackSection .feedbackForm textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid #d5dfd4;
+  border-radius: 13px;
+  background: #fff;
+  color: #193c2a;
+  font: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.feedbackSection .feedbackForm textarea {
+  min-height: 125px;
+  resize: vertical;
+}
+
+.feedbackSection .feedbackForm input:focus,
+.feedbackSection .feedbackForm textarea:focus {
+  border-color: #a88945;
+  box-shadow: 0 0 0 4px rgba(190, 158, 91, .14);
+  transform: translateY(-1px);
+}
+
+.feedbackSection .feedbackForm button[type="submit"] {
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid #c9aa63;
+  border-radius: 14px;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: .04em;
+  background: linear-gradient(115deg, #123e2a, #1d6843, #123e2a);
+  box-shadow: 0 8px 22px rgba(18, 62, 42, .22);
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+}
+
+.feedbackSection .feedbackForm button[type="submit"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 12px 28px rgba(18, 62, 42, .3);
+}
+
+/* SEPARADOR FEEDBACK: brilho premium verde e dourado */
+.feedbackNavBtn,
+#feedbackNavButton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(211, 181, 112, .85) !important;
+  background: linear-gradient(120deg, #103d29, #1b6943, #103d29) !important;
+  color: #fff !important;
+  box-shadow:
+    0 0 0 1px rgba(211, 181, 112, .15),
+    0 5px 18px rgba(15, 76, 46, .25);
+  animation: feedbackTabGlow 3.2s ease-in-out infinite;
+}
+
+.feedbackNavBtn::after,
+#feedbackNavButton::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -80%;
+  left: -65%;
+  width: 45%;
+  height: 260%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.48), transparent);
+  animation: feedbackTabShine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes feedbackTabGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(211,181,112,.15), 0 5px 18px rgba(15,76,46,.22);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(211,181,112,.3), 0 0 22px rgba(207,177,105,.42);
+  }
+}
+
+@keyframes feedbackTabShine {
+  0%, 55% { left: -65%; }
+  85%, 100% { left: 135%; }
+}
+
+/* MENSAGENS: entrada animada no carrossel */
+.feedbackTicker.feedbackSwap {
+  animation: feedbackMessageEnter .65s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes feedbackMessageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) rotateX(-9deg);
+    filter: blur(5px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) rotateX(2deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+    filter: none;
+  }
+}
+
+/* FOTOGRAFIAS: queda suave, profundidade e sobreposição */
+.feedbackPhotoStage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.feedbackPhotoCard {
+  transform-origin: center top;
+  backface-visibility: hidden;
+  animation: feedbackPhotoFall .95s cubic-bezier(.16,.75,.25,1) both;
+  box-shadow: 0 18px 38px rgba(12, 43, 28, .2);
+  will-change: transform, opacity;
+}
+
+.feedbackPhotoCard:nth-child(1) {
+  animation-delay: .08s;
+}
+
+.feedbackPhotoCard:nth-child(2) {
+  animation-delay: .24s;
+}
+
+.feedbackPhotoCard:nth-child(3) {
+  animation-delay: .4s;
+}
+
+@keyframes feedbackPhotoFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -95px, 80px) rotateX(24deg) rotateZ(-8deg) scale(.82);
+    filter: blur(5px);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, 8px, 15px) rotateX(-3deg) rotateZ(2deg) scale(1.025);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0) rotateZ(0) scale(1);
+    filter: none;
+  }
+}
+
+/* Carrossel e controlos */
+.feedbackCarouselControls button,
+.feedbackPhotoStage button {
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.feedbackCarouselControls button:hover,
+.feedbackPhotoStage button:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 8px 20px rgba(20, 67, 43, .2);
+}
+
+/* Brilho subtil na área de apresentação */
+.feedbackSection .feedbackShell {
+  border-color: rgba(197, 164, 94, .38);
+  box-shadow:
+    0 25px 75px rgba(0, 0, 0, .28),
+    0 0 32px rgba(191, 164, 103, .12);
+}
+
+@media (max-width: 600px) {
+  .feedbackSection .feedbackForm {
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .feedbackSection .feedbackForm input,
+  .feedbackSection .feedbackForm textarea {
+    font-size: 16px;
+  }
+
+  .feedbackSection .feedbackForm button[type="submit"] {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedbackNavBtn,
+  #feedbackNavButton,
+  .feedbackNavBtn::after,
+  #feedbackNavButton::after,
+  .feedbackTicker.feedbackSwap,
+  .feedbackPhotoCard {
+    animation: none !important;
+  }
+
+  .feedbackSection *,
+  .feedbackSection *::before,
+  .feedbackSection *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+
+
+<style>
+/* ALQUIMIA_FEEDBACK_SUCCESS_CARD_V1 */
+#feedbackSuccessCard[hidden]{display:none!important}
+#feedbackSuccessCard{
+ position:fixed;inset:0;z-index:10050;
+ display:grid;place-items:center;padding:22px;
+ background:rgba(2,13,9,.86);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ animation:feedbackSuccessBackdrop .35s ease both;
+}
+#feedbackSuccessCard .feedbackSuccessPanel{
+ position:relative;isolation:isolate;overflow:hidden;
+ width:min(100%,460px);padding:42px 28px 30px;
+ text-align:center;color:#f8f3df;
+ border:2px solid transparent;border-radius:24px;
+ background:linear-gradient(145deg,#123d2c,#08271d 72%) padding-box,
+ linear-gradient(120deg,#9d762e,#f5df9a,#b68a39,#fff0b5,#9d762e) border-box;
+ box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 35px rgba(220,181,94,.2);
+ animation:feedbackSuccessEnter .55s cubic-bezier(.2,.8,.2,1) both;
+}
+#feedbackSuccessCard .feedbackSuccessPanel:after{
+ content:"";position:absolute;z-index:-1;top:-40%;left:-70%;
+ width:48%;height:180%;transform:rotate(22deg);
+ background:linear-gradient(90deg,transparent,rgba(255,239,184,.22),transparent);
+ animation:feedbackSuccessShine 3.2s ease-in-out infinite;
+ pointer-events:none;
+}
+#feedbackSuccessCard .feedbackSuccessOrnament{
+ width:58px;height:58px;margin:0 auto 20px;
+ display:grid;place-items:center;border:1px solid #d9b96e;
+ border-radius:50%;color:#f4d991;font-size:27px;
+ box-shadow:0 0 22px rgba(230,192,105,.22),inset 0 0 15px rgba(230,192,105,.10);
+}
+#feedbackSuccessCard .feedbackSuccessGreeting{
+ margin:0 0 9px;color:#e7cf91;font-size:13px;
+ letter-spacing:2px;text-transform:uppercase;
+}
+#feedbackSuccessCard h2{
+ margin:0 0 17px;color:#fff2c9;
+ font-family:inherit;font-size:clamp(24px,6vw,32px);line-height:1.2;
+}
+#feedbackSuccessCard .feedbackSuccessBody{
+ margin:0 auto 22px;max-width:340px;
+ color:#e7eee7;font-size:15px;line-height:1.75;
+}
+#feedbackSuccessCard .feedbackSuccessClosing{
+ margin:0 0 27px;color:#e6ca86;font-size:15px;font-style:italic;
+}
+#feedbackSuccessCard [data-feedback-success-close]{
+ min-height:46px;padding:12px 25px;border:1px solid #e5ca83;
+ border-radius:999px;background:linear-gradient(110deg,#d7b66b,#f5e2a9,#c69b48);
+ color:#173322;font-weight:700;font-size:14px;cursor:pointer;
+ box-shadow:0 5px 22px rgba(218,182,102,.22);
+ transition:transform .25s ease,box-shadow .25s ease;
+}
+#feedbackSuccessCard [data-feedback-success-close]:hover{
+ transform:translateY(-2px);box-shadow:0 8px 28px rgba(218,182,102,.38);
+}
+@keyframes feedbackSuccessBackdrop{from{opacity:0}to{opacity:1}}
+@keyframes feedbackSuccessEnter{
+ from{opacity:0;transform:translateY(22px) scale(.96)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes feedbackSuccessShine{0%,15%{left:-70%}65%,100%{left:140%}}
+@media(max-width:480px){
+ #feedbackSuccessCard{padding:16px}
+ #feedbackSuccessCard .feedbackSuccessPanel{padding:34px 21px 25px}
+}
+@media(prefers-reduced-motion:reduce){
+ #feedbackSuccessCard,#feedbackSuccessCard *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body class="lock">
 <div class="topline"></div>
 
 <!-- Abertura animada: prato sobe, folhas/frutas entram e a loja abre automaticamente. -->
-<div class="intro" id="intro" aria-label="Bem-vindo à Alquimia 3zer0">
+<div class="intro" id="intro" aria-label="Bem-vindo à Alquimia 3zero">
   <span class="introfruit f1">🥑</span><span class="introfruit f2">🍃</span><span class="introfruit f3">🍅</span><span class="introfruit f4">🍋</span>
   <div class="introinner">
     <div class="introbrand">
-  <div class="introName">ALQUIMIA <span>3ZER0</span></div>
-  <img class="introLogo" src="assets/simbolo-alquimia.webp" alt="Símbolo Alquimia 3zer0">
+  <div class="introName">ALQUIMIA <span>3zero</span></div>
+  <img class="introLogo" src="assets/simbolo-alquimia.webp" alt="Símbolo Alquimia 3zero">
 </div>
     <h1>Bem-vindo à<br><span>vida saudável.</span></h1>
     <p>Fresco no prato. Leve na vida.</p>
@@ -1363,12 +1849,13 @@ footer{background:#173F32}
 
 <header class="nav">
  <div class="navinner">
-  <a class="brand" href="#inicio"><img class="brandLogo" src="assets/logo-alquimia-completo.webp" alt="Alquimia 3zer0"></a>
+  <a class="brand" href="#inicio"><img class="brandLogo" src="assets/logo-alquimia-completo.webp" alt="Alquimia 3zero"></a>
   <button class="menuToggle" id="menuToggle" aria-label="Abrir menu">☰</button>
   <nav class="navlinks" id="navlinks"><a href="#inicio">Início</a><a href="#nossa-historia">Nossa História</a><a href="#menu">Menu</a><a href="#mais-pedidos">Mais pedidos</a></nav>
-  <div class="navactions"><button class="cartbtn" id="openCart">Carrinho <span class="cartcount" id="cartCount">0</span></button></div>
+  <div class="navactions"><button class="cartbtn" id="openCart">Carrinho <span class="cartcount" id="cartCount">0</span></button><button class="feedbackNavBtn" type="button" id="feedbackNavButton">Feedback</button></div>
  </div>
 </header>
+<div class="promotionBar" id="promotionBar" aria-live="polite"><strong id="promotionMessage">Horário de promoção</strong><span class="promoPercent" id="promotionPercent"></span><span class="promoCountdown" id="promotionCountdown"></span></div>
 
 <main>
 <section class="hero" id="inicio">
@@ -1474,9 +1961,77 @@ footer{background:#173F32}
 <section class="promo reveal" id="mais-pedidos">
  <div class="promoBox"><div><div class="eyebrow" style="color:#d8ed91">Uma escolha que faz bem</div><h2>Pequenas escolhas. Grandes mudanças.</h2><p>Descubra os favoritos da casa e dê mais sabor à sua rotina saudável.</p></div><a href="#menu" class="pillbtn">Ver favoritos ↗</a></div>
 </section>
+
+
+<section class="feedbackSection" id="feedback" aria-label="Área de Feedback Alquimia" aria-hidden="true">
+ <div class="feedbackShell" role="dialog" aria-modal="true" aria-labelledby="feedbackMainTitle">
+  <button type="button" class="feedbackClose" id="feedbackCloseButton" aria-label="Fechar feedback">×</button>
+  <header class="feedbackHero">
+   <h2 id="feedbackMainTitle">Feedback Alquimia</h2>
+   <p>A tua experiência inspira-nos. Partilha a tua opinião e descobre as palavras e os momentos da nossa comunidade.</p>
+   <span class="feedbackCloseHint">Sabor que faz bem. Experiências que ficam.</span>
+  </header>
+
+  <section class="feedbackBlock" aria-labelledby="feedbackFormTitle">
+   <div class="feedbackBlockHead">
+    <span>01 · PARTICIPA</span>
+    <h3 id="feedbackFormTitle">Partilha a tua experiência</h3>
+    <p>A tua opinião é importante para nós.</p>
+   </div>
+   <form class="feedbackForm" id="publicFeedbackForm">
+    <label for="feedbackName">O teu nome</label>
+    <input id="feedbackName" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Como gostaria de ser identificado?">
+    <label for="feedbackMessageInput">A tua mensagem</label>
+    <textarea id="feedbackMessageInput" name="message" required minlength="5" maxlength="1000" placeholder="Conta-nos como foi a tua experiência…"></textarea>
+    
+    <button type="submit" id="feedbackSubmit">Enviar feedback</button>
+    <div class="feedbackMessage" id="feedbackFormMessage" role="status" aria-live="polite"></div>
+   </form>
+  </section>
+
+  <section class="feedbackBlock" aria-labelledby="feedbackMessagesTitle">
+   <div class="feedbackBlockHead">
+    <span>02 · TESTEMUNHOS</span>
+    <h3 id="feedbackMessagesTitle">Vozes da nossa comunidade</h3>
+    <p>Experiências partilhadas por quem já viveu a Alquimia.</p>
+   </div>
+   <div class="feedbackCarousel">
+    <article class="feedbackTicker" id="feedbackTicker" aria-live="polite">
+     <span class="feedbackQuote">“</span>
+     <p id="feedbackText"></p>
+     <strong id="feedbackAuthor"></strong>
+    </article>
+    <div class="feedbackEmpty" id="feedbackEmpty" hidden>As mensagens da nossa comunidade serão apresentadas aqui.</div>
+    <div class="feedbackCarouselControls" id="feedbackCarouselControls">
+     <button type="button" id="feedbackPrev" aria-label="Mensagem anterior">‹</button>
+     <div class="feedbackDots" id="feedbackDots"></div>
+     <button type="button" id="feedbackNext" aria-label="Mensagem seguinte">›</button>
+    </div>
+   </div>
+  </section>
+
+  <section class="feedbackBlock" aria-labelledby="feedbackGalleryTitle">
+   <div class="feedbackBlockHead">
+    <span>03 · GALERIA</span>
+    <h3 id="feedbackGalleryTitle">Momentos Alquimia</h3>
+    <p>Imagens seleccionadas para celebrar os nossos momentos.</p>
+   </div>
+   <div class="feedbackGallery">
+    <div class="feedbackPhotoStage" id="feedbackPhotoStage" aria-live="polite"></div>
+    <div class="feedbackEmpty" id="feedbackPhotosEmpty" hidden>Em breve, novos momentos da Alquimia.</div>
+    <div class="feedbackPhotoControls" id="feedbackPhotoControls">
+     <button type="button" id="feedbackPhotoPrev" aria-label="Fotografia anterior">‹</button>
+     <span class="feedbackPhotoCounter" id="feedbackPhotoCounter">0 / 0</span>
+     <button type="button" id="feedbackPhotoNext" aria-label="Fotografia seguinte">›</button>
+    </div>
+    <div class="feedbackPhotoCaption">Momentos que alimentam o bem-estar</div>
+   </div>
+  </section>
+ </div>
+</section>
 </main>
 
-<footer><div class="footinner"><div><a class="brand" href="#inicio" style="color:white"><img class="brandLogo" src="assets/logo-alquimia-completo.webp" alt="Alquimia 3zer0"></a><p>Alimentação saudável, fresca e cheia de sabor.<br>O seu bem-estar começa à mesa.</p></div><div class="footloc"><svg class="googleMapsPin" viewBox="0 0 36 44" aria-hidden="true">
+<footer><div class="footinner"><div><a class="brand" href="#inicio" style="color:white"><img class="brandLogo" src="assets/logo-alquimia-completo.webp" alt="Alquimia 3zero"></a><p>Alimentação saudável, fresca e cheia de sabor.<br>O seu bem-estar começa à mesa.</p></div><div class="footloc"><svg class="googleMapsPin" viewBox="0 0 36 44" aria-hidden="true">
 <defs><linearGradient id="googleMapsColors" x1="0%" y1="0%" x2="100%" y2="100%">
 <stop offset="0%" stop-color="#4285F4"/>
 <stop offset="35%" stop-color="#34A853"/>
@@ -1485,11 +2040,11 @@ footer{background:#173F32}
 </linearGradient></defs>
 <path fill="url(#googleMapsColors)" d="M18 1C8.6 1 1 8.5 1 17.8 1 30 18 43 18 43s17-13 17-25.2C35 8.5 27.4 1 18 1Z"/>
 <circle cx="18" cy="17" r="7" fill="#fff"/>
-</svg> Cidade da Beira, Matacuane<br><small>Referência: Em frente à Sede do Partido Frelimo, Rua do Pavê</small></div><div style="font-size:11px;color:#b9c9b1">© <span id="year"></span> Alquimia 3zer0 · Todos os direitos reservados</div></div>
-  <div class="alqBrandMarquee" aria-label="Alquimia 3zer0">
+</svg> Cidade da Beira, Matacuane<br><small>Referência: Em frente à Sede do Partido Frelimo, Rua do Pavê</small></div><div style="font-size:11px;color:#b9c9b1">© <span id="year"></span> Alquimia 3zero · Todos os direitos reservados</div></div>
+  <div class="alqBrandMarquee" aria-label="Alquimia 3zero">
     <div class="alqBrandMarqueeTrack">
-      <span>ALQUIMIA 3ZER0 <i>●</i> ALQUIMIA 3ZER0 <i>●</i> ALQUIMIA 3ZER0 <i>●</i></span>
-      <span aria-hidden="true">ALQUIMIA 3ZER0 <i>●</i> ALQUIMIA 3ZER0 <i>●</i> ALQUIMIA 3ZER0 <i>●</i></span>
+      <span>ALQUIMIA 3zero <i>●</i> ALQUIMIA 3zero <i>●</i> ALQUIMIA 3zero <i>●</i></span>
+      <span aria-hidden="true">ALQUIMIA 3zero <i>●</i> ALQUIMIA 3zero <i>●</i> ALQUIMIA 3zero <i>●</i></span>
     </div>
   </div>
 
@@ -1529,7 +2084,7 @@ footer{background:#173F32}
     </section>
     <section class="checkoutSection"><h3>Resumo da encomenda</h3><div id="checkoutSummary"></div><div class="checkoutTotal"><span>Subtotal</span><strong id="checkoutSubtotal">0 MT</strong></div><div class="checkoutTotal"><span>Delivery</span><strong id="checkoutDelivery">0 MT</strong></div><div class="checkoutTotal grand"><span>Total a pagar</span><strong id="checkoutGrandTotal">0 MT</strong></div></section>
     <div class="checkoutActions"><button type="button" class="backCheckout" id="backToCart">Voltar ao carrinho</button><button type="submit" class="addbtn" id="submitOrder">Submeter encomenda →</button></div>
-    <p class="checkoutNotice">A encomenda ficará pendente até a Alquimia 3zer0 confirmar o pagamento. Não envie um novo pagamento se já efectuou a transferência.</p>
+    <p class="checkoutNotice">A encomenda ficará pendente até a Alquimia 3zero confirmar o pagamento. Não envie um novo pagamento se já efectuou a transferência.</p>
    </div>
   </form>
   <div id="paymentProofWarning" class="proofWarningOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="proofWarningTitle">
@@ -1543,8 +2098,8 @@ footer{background:#173F32}
   </div>
   <div class="successOrder" id="successOrder">
    <div class="successCard3d">
-    <div class="successBrandMark"><img src="assets/simbolo-alquimia.webp" alt="Alquimia 3zer0"></div>
-    <div class="successBrandName">ALQUIMIA <b>3ZER0</b></div>
+    <div class="successBrandMark"><img src="assets/simbolo-alquimia.webp" alt="Alquimia 3zero"></div>
+    <div class="successBrandName">ALQUIMIA <b>3zero</b></div>
     <div class="successCardLabel">OBRIGADO POR ESCOLHER A NOSSA MARCA</div>
 
     <div class="alqCartScene" aria-label="Animação de carrinho a receber frutas frescas">
@@ -1570,10 +2125,10 @@ footer{background:#173F32}
 
    <div class="successMessage">
     <p class="successGreeting">Olá, <strong id="successCustomerName">cliente</strong>!</p>
-    <h3>Obrigado por comprar na Alquimia 3zer0!</h3>
+    <h3>Obrigado por comprar na Alquimia 3zero!</h3>
     <p>A sua encomenda foi recebida com carinho. A nossa equipa entrará em contacto consigo para dar seguimento ao seu pedido.</p>
-    <p>Preparamos cada escolha com dedicação. Obrigado por fazer parte da família Alquimia 3zer0.</p>
-    <p class="successSignature">Com carinho,<br><strong>Equipa Alquimia 3zer0</strong></p>
+    <p>Preparamos cada escolha com dedicação. Obrigado por fazer parte da família Alquimia 3zero.</p>
+    <p class="successSignature">Com carinho,<br><strong>Equipa Alquimia 3zero</strong></p>
     <div class="orderCode" id="orderCode"></div>
     <p class="successPending"><strong>Estado: PENDENTE — aguarda validação do pagamento</strong></p>
     <button type="button" class="addbtn successBackBtn" id="finishCheckout">← Voltar ao menu inicial</button>
@@ -1601,6 +2156,7 @@ const localProducts = [
 ];
 let products = localProducts.map(p=>({...p}));
 let catalogCategories=[];
+let catalogLastUpdatedAt=0;
 let activeProduct=null, quantity=1, cart=[], cartBeforeDirectBuy=null;
 const money=n=>new Intl.NumberFormat("pt-MZ").format(n)+" MT";
 const productsEl=document.getElementById("products");
@@ -1710,12 +2266,336 @@ function renderCategories(categories){
  if(selected)selected.classList.add("active");
 }
 
+
+/* Promoção diária e feedback público */
+window.AlquimiaEngagement = window.AlquimiaEngagement || {
+ promotion:{active:false,percent:0,message:"Horário de promoção",endsAt:null},
+ feedback:[],photos:[],tickerIndex:0,photoIndex:0,tickerTimer:null,photoTimer:null,countdownTimer:null,
+ refreshTimer:null,confettiTimer:null,confettiCanvas:null,confettiContext:null,confettiParticles:[]
+};
+
+function productPriceHTML(product){
+ const current=Number(product.price);
+ const original=Number(product.original_price);
+ const discounted=Number(product.discount_percent)>0 && Number.isFinite(original) && original>current;
+ if(discounted){
+  return '<span class="oldPrice" style="display:block;font-size:11px;color:#8a8a7a;text-decoration:line-through;font-weight:700">'+money(original)+'</span>'+
+   money(current)+' <small>/ unidade</small><small style="display:block;color:#9a752b;font-weight:900">-'+Number(product.discount_percent)+'% promoção</small>';
+ }
+ return product.price==null?"Preço a confirmar":money(current)+' <small>/ unidade</small>';
+}
+
+function applyPromotionUI(promotion){
+ const state=window.AlquimiaEngagement;
+ state.promotion=promotion||{active:false,percent:0,message:"Horário de promoção",endsAt:null};
+ const active=state.promotion.active===true;
+ document.documentElement.classList.toggle("promo-active",active);
+ const bar=document.getElementById("promotionBar");
+ if(bar)bar.classList.toggle("active",active);
+ const message=document.getElementById("promotionMessage");
+ const percent=document.getElementById("promotionPercent");
+ if(message)message.textContent=String(state.promotion.message||"Horário de promoção");
+ if(percent)percent.textContent=active?"-"+Number(state.promotion.percent||0)+"% nos produtos":"";
+ if(!active){
+  stopPromotionConfetti();
+  if(bar)bar.classList.remove("active");
+  const countdown=document.getElementById("promotionCountdown");
+  if(countdown)countdown.textContent="";
+ }else{
+  startPromotionConfetti();
+  updatePromotionCountdown();
+ }
+}
+
+function updatePromotionCountdown(){
+ const state=window.AlquimiaEngagement;
+ const target=Date.parse(state.promotion.endsAt||"");
+ const el=document.getElementById("promotionCountdown");
+ if(!el||!state.promotion.active||!Number.isFinite(target))return;
+ const remaining=Math.max(0,target-Date.now());
+ if(remaining<=0){
+  el.textContent="A actualizar…";
+  applyPromotionUI({active:false,percent:0,message:"Horário de promoção",endsAt:null});
+  loadCatalog();
+  loadPublicEngagement();
+  return;
+ }
+ const total=Math.floor(remaining/1000);
+ const hours=Math.floor(total/3600);
+ const minutes=Math.floor((total%3600)/60);
+ const seconds=total%60;
+ el.textContent="Termina em "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+
+function startPromotionConfetti(){
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const state=window.AlquimiaEngagement;
+ if(state.confettiTimer)return;
+ let canvas=document.getElementById("promotionConfetti");
+ if(!canvas){
+  canvas=document.createElement("canvas");
+  canvas.id="promotionConfetti";
+  document.body.appendChild(canvas);
+ }
+ state.confettiCanvas=canvas;
+ state.confettiContext=canvas.getContext("2d");
+ const resize=()=>{canvas.width=window.innerWidth*devicePixelRatio;canvas.height=window.innerHeight*devicePixelRatio;state.confettiContext.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};
+ resize();
+ window.addEventListener("resize",resize);
+ function burst(){
+  if(!state.promotion.active)return;
+  const x=Math.random()*window.innerWidth;
+  const y=window.innerHeight*.12+Math.random()*window.innerHeight*.22;
+  for(let i=0;i<13;i++){
+   const angle=Math.random()*Math.PI*2;
+   const speed=1+Math.random()*2.2;
+   state.confettiParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.2,life:55+Math.random()*35,size:2+Math.random()*3,spin:Math.random()*6,green:Math.random()>.48});
+  }
+ }
+ function frame(){
+  if(!state.promotion.active){stopPromotionConfetti();return}
+  const ctx=state.confettiContext;
+  if(!ctx)return;
+  ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  state.confettiParticles=state.confettiParticles.filter(p=>p.life>0);
+  state.confettiParticles.forEach(p=>{
+   p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.life--;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.spin+=.04);
+   ctx.globalAlpha=Math.min(1,p.life/25);
+   ctx.fillStyle=p.green?"#23834f":"#d8b34f";
+   ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.7);
+   ctx.restore();
+  });
+  requestAnimationFrame(frame);
+ }
+ burst();requestAnimationFrame(frame);
+ state.confettiTimer=setInterval(burst,6500);
+}
+function stopPromotionConfetti(){
+ const state=window.AlquimiaEngagement;
+ if(state.confettiTimer){clearInterval(state.confettiTimer);state.confettiTimer=null}
+ if(state.confettiContext&&state.confettiCanvas)state.confettiContext.clearRect(0,0,state.confettiCanvas.width,state.confettiCanvas.height);
+ state.confettiParticles=[];
+}
+
+function renderPublicFeedback(){
+ const state=window.AlquimiaEngagement;
+ const ticker=document.getElementById("feedbackTicker");
+ const photos=document.getElementById("feedbackPhotoStage");
+ const empty=document.getElementById("feedbackEmpty");
+ const photosEmpty=document.getElementById("feedbackPhotosEmpty");
+ const controls=document.getElementById("feedbackCarouselControls");
+ const photoControls=document.getElementById("feedbackPhotoControls");
+ if(!ticker||!photos)return;
+
+ const feedback=Array.isArray(state.feedback)?state.feedback:[];
+ const gallery=Array.isArray(state.photos)?state.photos:[];
+ state.tickerIndex=feedback.length?((state.tickerIndex%feedback.length)+feedback.length)%feedback.length:0;
+ state.photoIndex=gallery.length?((state.photoIndex%gallery.length)+gallery.length)%gallery.length:0;
+
+ if(feedback.length){
+  const item=feedback[state.tickerIndex];
+  document.getElementById("feedbackText").textContent=String(item.message||"");
+  document.getElementById("feedbackAuthor").textContent="— "+String(item.customer_name||"Cliente Alquimia");
+  ticker.hidden=false;empty.hidden=true;controls.hidden=feedback.length<2;
+  const dots=document.getElementById("feedbackDots");
+  dots.innerHTML=feedback.map((item,index)=>
+   '<button type="button" class="feedbackDot '+(index===state.tickerIndex?'active':'')+'" data-feedback-index="'+index+'" aria-label="Ver mensagem '+(index+1)+'"></button>'
+  ).join("");
+ }else{
+  ticker.hidden=true;empty.hidden=false;controls.hidden=true;
+ }
+
+ if(gallery.length){
+  const count=gallery.length;
+  const positions=[
+   {cls:"photo-left",offset:-1},
+   {cls:"photo-center",offset:0},
+   {cls:"photo-right",offset:1}
+  ];
+  photos.innerHTML=positions.map(position=>{
+   const index=(state.photoIndex+position.offset+count)%count;
+   const photo=gallery[index];
+   const url=String(photo.url||"");
+   if(!url)return "";
+   return '<img class="feedbackPhotoCard '+position.cls+'" src="'+escapeHTML(url)+'" alt="'+escapeHTML(photo.alt||"Momento Alquimia")+'" loading="lazy">';
+  }).join("");
+  photos.hidden=false;photosEmpty.hidden=true;photoControls.hidden=count<2;
+  document.getElementById("feedbackPhotoCounter").textContent=(state.photoIndex+1)+" / "+count;
+ }else{
+  photos.innerHTML="";photos.hidden=true;photosEmpty.hidden=false;photoControls.hidden=true;
+ }
+
+ if(!state.tickerTimer&&feedback.length>1){
+  state.tickerTimer=window.setInterval(()=>{
+   if(!document.hidden){
+    state.tickerIndex=(state.tickerIndex+1)%state.feedback.length;
+    renderPublicFeedback();
+    ticker.classList.remove("feedbackSwap");
+    void ticker.offsetWidth;
+    ticker.classList.add("feedbackSwap");
+   }
+  },6500);
+ }
+ if(!state.photoTimer&&gallery.length>1){
+  state.photoTimer=window.setInterval(()=>{
+   if(!document.hidden){
+    state.photoIndex=(state.photoIndex+1)%state.photos.length;
+    renderPublicFeedback();
+   }
+  },4200);
+ }
+}
+
+async function loadPublicEngagement(){
+ try{
+  const response=await fetch("/api/engagement",{headers:{Accept:"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Feedback indisponível");
+  const data=await response.json();
+  const state=window.AlquimiaEngagement;
+  state.feedback=Array.isArray(data.feedback)?data.feedback:[];
+  state.photos=Array.isArray(data.photos)?data.photos:[];
+  applyPromotionUI(data.promotion);
+  renderPublicFeedback();
+ }catch(error){console.warn("Feedback:",error.message)}
+}
+
+function openPublicFeedback(){
+ const section=document.getElementById("feedback");
+ if(!section)return;
+ section.classList.add("is-open");
+ section.setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ window.setTimeout(()=>{
+  document.getElementById("feedbackName")?.focus({preventScroll:true});
+ },180);
+}
+function closePublicFeedback(){
+ const section=document.getElementById("feedback");
+ if(!section)return;
+ section.classList.remove("is-open");
+ section.setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+ document.getElementById("feedbackNavButton")?.focus({preventScroll:true});
+}
+document.getElementById("feedbackNavButton")?.addEventListener("click",openPublicFeedback);
+document.getElementById("feedbackCloseButton")?.addEventListener("click",closePublicFeedback);
+document.getElementById("feedback")?.addEventListener("click",event=>{
+ if(event.target.id==="feedback")closePublicFeedback();
+});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&document.getElementById("feedback")?.classList.contains("is-open")){
+  closePublicFeedback();
+ }
+});
+document.getElementById("feedbackPrev")?.addEventListener("click",()=>{
+ const state=window.AlquimiaEngagement;
+ if(state.feedback.length){
+  state.tickerIndex=(state.tickerIndex-1+state.feedback.length)%state.feedback.length;
+  renderPublicFeedback();
+ }
+});
+document.getElementById("feedbackNext")?.addEventListener("click",()=>{
+ const state=window.AlquimiaEngagement;
+ if(state.feedback.length){
+  state.tickerIndex=(state.tickerIndex+1)%state.feedback.length;
+  renderPublicFeedback();
+ }
+});
+document.getElementById("feedbackDots")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-feedback-index]");
+ if(!button)return;
+ window.AlquimiaEngagement.tickerIndex=Number(button.dataset.feedbackIndex)||0;
+ renderPublicFeedback();
+});
+document.getElementById("feedbackPhotoPrev")?.addEventListener("click",()=>{
+ const state=window.AlquimiaEngagement;
+ if(state.photos.length){
+  state.photoIndex=(state.photoIndex-1+state.photos.length)%state.photos.length;
+  renderPublicFeedback();
+ }
+});
+document.getElementById("feedbackPhotoNext")?.addEventListener("click",()=>{
+ const state=window.AlquimiaEngagement;
+ if(state.photos.length){
+  state.photoIndex=(state.photoIndex+1)%state.photos.length;
+  renderPublicFeedback();
+ }
+});
+
+  function closeFeedbackSuccessCard(){
+   const card=document.getElementById("feedbackSuccessCard");
+   if(!card)return;
+   card.hidden=true;
+   card.setAttribute("aria-hidden","true");
+   if(window.AlquimiaFeedbackSuccessTimer){
+    window.clearTimeout(window.AlquimiaFeedbackSuccessTimer);
+    window.AlquimiaFeedbackSuccessTimer=null;
+   }
+   document.body.style.overflow="";
+   document.getElementById("feedbackNavButton")?.focus({preventScroll:true});
+   window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function showFeedbackSuccessCard(){
+   closePublicFeedback();
+   const card=document.getElementById("feedbackSuccessCard");
+   if(!card)return;
+   card.hidden=false;
+   card.setAttribute("aria-hidden","false");
+   document.body.style.overflow="hidden";
+   card.querySelector("[data-feedback-success-close]")?.focus({preventScroll:true});
+   if(window.AlquimiaFeedbackSuccessTimer)clearTimeout(window.AlquimiaFeedbackSuccessTimer);
+   window.AlquimiaFeedbackSuccessTimer=window.setTimeout(closeFeedbackSuccessCard,6500);
+  }
+
+  document.addEventListener("click",event=>{
+   if(event.target.closest("[data-feedback-success-close]") ||
+      event.target.id==="feedbackSuccessCard"){
+    closeFeedbackSuccessCard();
+   }
+  });
+
+  document.addEventListener("keydown",event=>{
+   const card=document.getElementById("feedbackSuccessCard");
+   if(event.key==="Escape"&&card&&!card.hidden){
+    closeFeedbackSuccessCard();
+   }
+  });
+
+document.getElementById("publicFeedbackForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const submit=document.getElementById("feedbackSubmit");
+ const message=document.getElementById("feedbackFormMessage");
+ const name=document.getElementById("feedbackName").value.trim();
+ const text=document.getElementById("feedbackMessageInput").value.trim();
+ if(name.length<2||text.length<5){message.textContent="Verifique o nome e a mensagem.";return}
+ submit.disabled=true;submit.textContent="A enviar…";message.textContent="";
+ try{
+  const response=await fetch("/api/engagement",{
+   method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+   body:JSON.stringify({name,message:text})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Não foi possível enviar o feedback.");
+  form.reset();
+    showFeedbackSuccessCard();
+ }catch(error){message.textContent=error.message}
+ finally{submit.disabled=false;submit.textContent="Enviar feedback"}
+});
+
+setInterval(()=>{
+ updatePromotionCountdown();
+},1000);
+
 async function loadCatalog(){
  try{
   const response=await fetch("/api/catalog",{headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Catálogo indisponível");
 
   const data=await response.json();
+  if(data.promotion)applyPromotionUI(data.promotion);
   if(!Array.isArray(data.products)||!Array.isArray(data.categories))
    throw new Error("Resposta inválida do catálogo");
 
@@ -1744,10 +2624,9 @@ async function loadCatalog(){
    };
   }).filter(Boolean);
 
-  if(!updated.length)throw new Error("Catálogo sem produtos");
-
   products=updated;
   catalogCategories=data.categories;
+  catalogLastUpdatedAt=Date.now();
   renderCategories(catalogCategories);
 
   const availableById=new Map(products.map(product=>[product.id,product]));
@@ -1775,8 +2654,10 @@ async function loadCatalog(){
 
   if(cart.length<oldCartLength)
    showToast("Alguns produtos do carrinho já não estão disponíveis.");
+  return true;
  }catch(error){
-  console.warn("A usar catálogo local:",error.message);
+  console.warn("Falha ao actualizar catálogo:",error.message);
+  return false;
  }
 }
 function renderProducts(filter="Todos",requestedPage=1){
@@ -1794,7 +2675,7 @@ function renderProducts(filter="Todos",requestedPage=1){
   return `
  <article class="product" tabindex="0" role="button" aria-label="Ver ${escapeHTML(p.name)}" data-id="${p.id}">
   <div class="productpic">${productVisual(p)}<span class="tag">${escapeHTML(p.tag||"")}</span><span class="healthSeal"><span class="healthSealIcon">✦</span>100% SAUDÁVEL</span></div>
-  <div class="productbody"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(description.slice(0,76))}${description.length>76?"…":""}</p><div class="productfoot"><div class="price">${p.price==null?"Preço a confirmar":money(p.price)+" <small>/ unidade</small>"}</div><button class="view" aria-label="Ver produto">↗</button></div></div>
+  <div class="productbody"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(description.slice(0,76))}${description.length>76?"…":""}</p><div class="productfoot"><div class="price">${productPriceHTML(p)}</div><button class="view" aria-label="Ver produto">↗</button></div></div>
  </article>`;
  }).join("");
 
@@ -1830,7 +2711,7 @@ function openProduct(id){
  quantity=1;
  document.getElementById("detailName").textContent=activeProduct.name;
  document.getElementById("detailDesc").textContent=activeProduct.desc;
- document.getElementById("detailPrice").innerHTML=activeProduct.price==null?"Preço a confirmar":money(activeProduct.price)+' <small>/ unidade</small>';
+ document.getElementById("detailPrice").innerHTML=productPriceHTML(activeProduct);
   const pricePending=activeProduct.price==null;
   document.getElementById("addToCart").disabled=pricePending;
   document.getElementById("buyNow").disabled=pricePending;
@@ -1851,7 +2732,7 @@ function renderCart(){
  document.getElementById("cartTotal").textContent=money(cart.reduce((s,i)=>s+i.price*i.qty,0));
  const el=document.getElementById("cartItems");
  if(!cart.length){el.innerHTML='<div class="empty"><span>🥗</span><h3>O carrinho está vazio</h3><p>Escolha algo delicioso no nosso menu.</p></div>';return}
- el.innerHTML=cart.map(i=>`<div class="cartrow"><div class="cartthumb">${i.img?`<img src="${escapeHTML(safeImageSource(i.img))}" alt="">`:escapeHTML(i.emoji||"🥗")}</div><div><strong>${escapeHTML(i.name)}</strong><small>${i.qty} × ${money(i.price)}</small><div class="cartqty"><button type="button" data-minus="${i.id}" aria-label="Diminuir">−</button><span>${i.qty}</span><button type="button" data-plus="${i.id}" aria-label="Aumentar">+</button></div></div><button class="remove" data-remove="${i.id}" aria-label="Remover">×</button></div>`).join("");
+ el.innerHTML=cart.map(i=>`<div class="cartrow"><div class="cartthumb">${i.img?`<img src="${escapeHTML(safeImageSource(i.img))}" alt="">`:escapeHTML(i.emoji||"🥗")}</div><div><strong>${escapeHTML(i.name)}</strong><small>${i.qty} × ${money(i.price)}${Number(i.discount_percent)>0?' · preço promocional':''}</small><div class="cartqty"><button type="button" data-minus="${i.id}" aria-label="Diminuir">−</button><span>${i.qty}</span><button type="button" data-plus="${i.id}" aria-label="Aumentar">+</button></div></div><button class="remove" data-remove="${i.id}" aria-label="Remover">×</button></div>`).join("");
  el.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart=cart.filter(i=>i.id!==+b.dataset.remove);renderCart()}));
  el.querySelectorAll("[data-minus]").forEach(b=>b.addEventListener("click",()=>{const i=cart.find(x=>x.id===+b.dataset.minus);if(i){i.qty--;if(i.qty<1)cart=cart.filter(x=>x.id!==i.id);renderCart()}}));
  el.querySelectorAll("[data-plus]").forEach(b=>b.addEventListener("click",()=>{const i=cart.find(x=>x.id===+b.dataset.plus);if(i&&i.qty<20)i.qty++;renderCart()}));
@@ -1894,6 +2775,9 @@ document.querySelectorAll(".navlinks a").forEach(a=>a.onclick=()=>document.getEl
 document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();renderCart();
 loadCatalog();
+loadPublicEngagement();
+setInterval(loadCatalog,30000);
+setInterval(loadPublicEngagement,45000);
 // Welcome screen: automatic transition after 3.6 seconds, or user can skip.
 function enterSite(){document.getElementById("intro").classList.add("done");document.body.classList.remove("lock");}
 document.getElementById("skipIntro").onclick=enterSite;setTimeout(enterSite,3600);
@@ -1902,7 +2786,7 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCheckout();closeProduct();document.getElementById("cartDrawer").classList.remove("open");document.body.classList.remove("lock")}});
 
-// Checkout manual da Alquimia 3zer0 (contactos provisórios configuráveis)
+// Checkout manual da Alquimia 3zero (contactos provisórios configuráveis)
 const PAYMENT_CONTACTS={mpesa:"847455819",emola:"877455819"};
 const DELIVERY_FEE=150;
 const checkoutOverlay=document.getElementById("checkoutOverlay");
@@ -1912,7 +2796,7 @@ function cartSubtotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0)}
 function selectedDelivery(){return checkoutForm.querySelector('input[name="fulfilment"]:checked')?.value==="delivery"?DELIVERY_FEE:0}
 function selectedPayment(){return checkoutForm.querySelector('input[name="paymentMethod"]:checked')?.value||""}
 function updatePaymentInstructions(){const method=selectedPayment();if(!method){paymentInstructions.hidden=true;return}paymentInstructions.hidden=false;document.getElementById("paymentTitle").textContent=method==="mpesa"?"PAGAR POR M-PESA":"PAGAR POR e-MOLA";document.getElementById("paymentNumber").textContent=PAYMENT_CONTACTS[method];updateCheckoutSummary()}
-function updateCheckoutSummary(){const summary=document.getElementById("checkoutSummary");summary.innerHTML=cart.map(i=>`<div class="checkoutTotal"><span>${escapeHTML(i.name)} × ${i.qty}</span><strong>${money(i.price*i.qty)}</strong></div>`).join("");const sub=cartSubtotal(),fee=selectedDelivery(),total=sub+fee;document.getElementById("checkoutSubtotal").textContent=money(sub);document.getElementById("checkoutDelivery").textContent=money(fee);document.getElementById("checkoutGrandTotal").textContent=money(total);}
+function updateCheckoutSummary(){const summary=document.getElementById("checkoutSummary");summary.innerHTML=cart.map(i=>`<div class="checkoutTotal"><span>${escapeHTML(i.name)} × ${i.qty}</span><strong>${money(i.price*i.qty)}${Number(i.discount_percent)>0?' · promoção':''}</strong></div>`).join("");const sub=cartSubtotal(),fee=selectedDelivery(),total=sub+fee;document.getElementById("checkoutSubtotal").textContent=money(sub);document.getElementById("checkoutDelivery").textContent=money(fee);document.getElementById("checkoutGrandTotal").textContent=money(total);}
 function openCheckout(){if(!cart.length){showToast("Adicione produtos antes de continuar.");return}document.getElementById("cartDrawer").classList.remove("open");checkoutForm.reset();document.querySelector('input[name="fulfilment"][value="pickup"]').checked=true;paymentInstructions.hidden=true;document.getElementById("checkoutFormContent").style.display="block";document.getElementById("successOrder").classList.remove("show");document.getElementById("orderCode").textContent="";document.getElementById("successCustomerName").textContent="cliente";checkoutOverlay.classList.remove("success-mode");document.querySelector(".checkoutPanel").classList.remove("success-mode");updateCheckoutSummary();checkoutOverlay.classList.add("open");document.body.classList.add("lock")}
 function closeCheckout(){
  checkoutOverlay.classList.remove("open");
@@ -1962,7 +2846,7 @@ proofWarning.addEventListener("click", event => {
 
 function paymentProofIsComplete(method, value) {
   const text = String(value || "");
-  const hasAmount = /Transferiste\s+\d+(?:[.,]\d{1,2})?\s*MT/i.test(text);
+  const hasAmount = /Transferiste\s+(?:\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*MT/i.test(text);
   const hasIdentifier = method === "emola"
     ? /ID\s+da\s+transa(?:c|ç)(?:a|ã)o\s+[A-Z0-9.]+/i.test(text)
     : /Confirmado\s+[A-Z0-9]+/i.test(text);
@@ -2051,16 +2935,16 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
 
 </script>
 
-<!-- Assistente de vendas Alquimia 3zer0 -->
+<!-- Assistente de vendas Alquimia 3zero -->
 <button class="alqBotFab" id="alqBotFab" type="button" aria-label="Abrir assistente de vendas">💬 Fale connosco</button>
-<section class="alqBotPanel" id="alqBotPanel" aria-label="Assistente Alquimia 3zer0" aria-live="polite">
- <div class="alqBotHead"><div><strong>Assistente Alquimia 3zer0</strong><small>Produtos, alimentação e apoio ao cliente</small></div><button class="alqBotClose" id="alqBotClose" type="button" aria-label="Fechar">×</button></div>
- <div class="alqBotMessages" id="alqBotMessages"><div class="alqBotMsg bot">Olá! 🌿 Sou o assistente da Alquimia 3zer0. Pode conversar comigo livremente sobre a loja, produtos, alimentação, localização, entregas, pagamentos e encomendas. Como posso ajudar?</div></div>
- <div class="alqBotQuick"><button type="button" data-bot="Ver o menu">Ver menu</button><button type="button" data-bot="Quais são os sumos naturais?">Sumos naturais</button><button type="button" data-bot="Como funciona o delivery?">Delivery</button><button type="button" data-bot="Como posso pagar?">Pagamento</button></div>
+<section class="alqBotPanel" id="alqBotPanel" aria-label="Assistente Alquimia 3zero" aria-live="polite">
+ <div class="alqBotHead"><div><strong>Assistente Alquimia 3zero</strong><small>Produtos, alimentação e apoio ao cliente</small></div><button class="alqBotClose" id="alqBotClose" type="button" aria-label="Fechar">×</button></div>
+ <div class="alqBotMessages" id="alqBotMessages"><div class="alqBotMsg bot">Olá! 🌿 Sou o assistente da Alquimia 3zero. Pode conversar comigo livremente sobre a loja, produtos, alimentação, localização, entregas, pagamentos e encomendas. Como posso ajudar?</div></div>
+ <div class="alqBotQuick"><button type="button" data-bot="Ver o menu">Ver menu</button><button type="button" data-bot="Como funciona o delivery?">Delivery</button><button type="button" data-bot="Como posso pagar?">Pagamento</button></div>
  <form class="alqBotForm" id="alqBotForm"><input id="alqBotInput" type="text" placeholder="Escreva a sua pergunta..." autocomplete="off" aria-label="A sua pergunta"><button type="submit" aria-label="Enviar">➤</button></form>
 </section>
 <script>
-/* Assistente Alquimia 3zer0: catálogo, orientação e atendimento */
+/* Assistente Alquimia 3zero: catálogo, orientação e atendimento */
 (function(){
  const fab=document.getElementById('alqBotFab');
  const panel=document.getElementById('alqBotPanel');
@@ -2078,7 +2962,18 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
 
  function catalogue(){
    return typeof products!=='undefined' && Array.isArray(products)
-     ? products : [];
+     ? products.filter(p=>p&&p.available===true) : [];
+ }
+
+ function categories(){
+   return typeof catalogCategories!=='undefined' && Array.isArray(catalogCategories)
+     ? catalogCategories.filter(c=>c&&c.name).map(c=>String(c.name))
+     : [];
+ }
+
+ function catalogIsFresh(){
+   return typeof catalogLastUpdatedAt!=='undefined' &&
+     catalogLastUpdatedAt>0 && Date.now()-catalogLastUpdatedAt<90000;
  }
 
  function price(value){
@@ -2121,15 +3016,15 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
    const all=catalogue();
 
    if(/^(ola|oi|bom dia|boa tarde|boa noite|saudacoes|ola tudo bem)/.test(q)){
-     return 'Olá! 🌿 Bem-vindo à Alquimia 3zer0! Estou aqui para ajudar com produtos, alimentação, preços, localização, levantamento, entregas, pagamentos e encomendas. Pode perguntar livremente. O que gostaria de saber?';
+     return 'Olá! 🌿 Bem-vindo à Alquimia 3zero! Estou aqui para ajudar com produtos, alimentação, preços, localização, levantamento, entregas, pagamentos e encomendas. Pode perguntar livremente. O que gostaria de saber?';
    }
 
    if(/obrigad|valeu|agradeco/.test(q)){
-     return 'É um prazer ajudar! 🌿 Conte comigo para esclarecer qualquer dúvida sobre a Alquimia 3zer0.';
+     return 'É um prazer ajudar! 🌿 Conte comigo para esclarecer qualquer dúvida sobre a Alquimia 3zero.';
    }
 
    if(/onde fica|localizacao|local da loja|morada|endereco|pioneiros|onde levantar|local de levantamento/.test(q)){
-     return 'A Alquimia 3zer0 está localizada na Cidade da Beira, Matacuane, em frente à Sede do Partido Frelimo, Rua do Pavê. O levantamento das encomendas não tem taxa de entrega. Confirme com a equipa o horário de levantamento antes da deslocação.';
+     return 'A Alquimia 3zero está localizada na Cidade da Beira, Matacuane, em frente à Sede do Partido Frelimo, Rua do Pavê. O levantamento das encomendas não tem taxa de entrega. Confirme com a equipa o horário de levantamento antes da deslocação.';
    }
 
    if(/levantamento|levantar|recolher|buscar encomenda|retirar encomenda|pickup/.test(q)){
@@ -2145,21 +3040,27 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
    }
 
    if(/m-pesa|mpesa|e-mola|emola|pagamento|pagar|comprovativo|sms|transferencia/.test(q)){
-     return 'A Alquimia 3zer0 disponibiliza duas formas de pagamento:\n\nM-Pesa: 847455819\n e-Mola: 877455819\n\nComo pagar:\n1. Escolha os produtos e confirme o total da encomenda.\n2. Seleccione M-Pesa ou e-Mola.\n3. Utilize o número correspondente apresentado no checkout.\n4. Envie exactamente o valor total indicado.\n5. Copie a mensagem SMS completa de confirmação e cole-a no campo do comprovativo.\n6. Conclua a encomenda.\n\nNão precisa de preencher uma referência separadamente. A encomenda fica pendente até a equipa validar o pagamento.';
+     return 'A Alquimia 3zero disponibiliza duas formas de pagamento:\n\nM-Pesa: 847455819\n e-Mola: 877455819\n\nComo pagar:\n1. Escolha os produtos e confirme o total da encomenda.\n2. Seleccione M-Pesa ou e-Mola.\n3. Utilize o número correspondente apresentado no checkout.\n4. Envie exactamente o valor total indicado.\n5. Copie a mensagem SMS completa de confirmação e cole-a no campo do comprovativo.\n6. Conclua a encomenda.\n\nNão precisa de preencher uma referência separadamente. A encomenda fica pendente até a equipa validar o pagamento.';
    }
 
    if(/menu|catalogo|categorias|que produtos|quais produtos|o que vendem|o que tem na loja/.test(q)){
-     const categories=[...new Set(all.map(p=>p.category).filter(Boolean))];
-     return 'Na Alquimia 3zer0 encontra estas categorias:\n'+
-       categories.map(c=>'• '+c).join('\n')+
-       '\n\nTambém posso apresentar os produtos, preços e descrições de cada categoria. Qual gostaria de conhecer?';
+     const currentCategories=categories();
+     if(!currentCategories.length)
+       return 'Neste momento não consigo confirmar as categorias publicadas. Tente novamente dentro de instantes.';
+     return 'Na Alquimia 3zero encontra estas categorias actualmente disponíveis:\n'+
+       currentCategories.map(c=>'• '+c).join('\n')+
+       '\n\nTambém posso apresentar os produtos e preços de cada categoria. Qual gostaria de conhecer?';
    }
 
    if(/sumo|suco|laranja|ananas|melancia|manga/.test(q)){
-     const juices=all.filter(p=>normalize(p.category)==='sumos naturais');
-     return 'Estas são as opções de sumos naturais registadas no catálogo:\n\n'+
+     const juiceCategories=categories().filter(c=>/sumo|suco|bebida/.test(normalize(c)));
+     const juices=all.filter(p=>
+       juiceCategories.some(c=>normalize(p.category)===normalize(c)) ||
+       /sumo|suco/.test(normalize([p.name,p.category,p.desc,...(Array.isArray(p.tags)?p.tags:[])].join(' ')))
+     );
+     return 'Estas são as opções de bebidas e sumos que constam actualmente no catálogo:\n\n'+
        listProducts(juices)+
-       '\n\nAs descrições indicam fruta natural sem adição de açúcar ou adoçantes. A composição exacta das misturas e os volumes devem ser confirmados com a loja.';
+       '\n\nConsulte a descrição de cada produto para conhecer os detalhes disponíveis.';
    }
 
    if(/proteina|proteinas|ganhar massa|ganho de massa|massa muscular|musculacao|pos treino|pos-treino|dieta|emagrecer|perder peso|alimentacao saudavel|fibras|calorias|nutricao|nutricional/.test(q)){
@@ -2169,7 +3070,7 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
      if(/energia|treino|pos treino|pos-treino/.test(q))terms.push('energia','banana','aveia','fruta');
      if(/dieta|emagrecer|perder peso|alimentacao saudavel/.test(q))terms.push('salada','vegetais','natural','equilibrada');
      const found=matchingProducts(terms);
-     let answer='Posso ajudar a explorar os produtos da Alquimia 3zer0 de acordo com o seu objectivo.';
+     let answer='Posso ajudar a explorar os produtos da Alquimia 3zero de acordo com o seu objectivo.';
      if(found.length){
        answer+='\n\nEncontrei estes produtos cujas descrições ou ingredientes contêm termos relacionados com o que procura:\n\n'+listProducts(found);
      }else{
@@ -2216,26 +3117,41 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
    }
 
    if(/como funciona|ajuda|o que podes fazer|o que sabes/.test(q)){
-     return 'Posso ajudar com praticamente tudo sobre a Alquimia 3zer0: produtos, ingredientes, preços, categorias, alimentação, localização em Cidade da Beira, Matacuane, em frente à Sede do Partido Frelimo, Rua do Pavê, levantamento, delivery, pagamentos, comprovativos e utilização do site. Também posso ajudar a comparar opções e encontrar produtos dentro do seu orçamento. Pergunte com as suas próprias palavras.';
+     return 'Posso ajudar com praticamente tudo sobre a Alquimia 3zero: produtos, ingredientes, preços, categorias, alimentação, localização em Cidade da Beira, Matacuane, em frente à Sede do Partido Frelimo, Rua do Pavê, levantamento, delivery, pagamentos, comprovativos e utilização do site. Também posso ajudar a comparar opções e encontrar produtos dentro do seu orçamento. Pergunte com as suas próprias palavras.';
    }
 
    if(/^(sim|nao|ok|certo|entendi)$/.test(q)&&lastProduct){
      return 'Estávamos a falar de '+lastProduct.name+'. Posso explicar a descrição, o preço ou ajudar a encontrá-lo no catálogo.';
    }
 
-   return 'Quero ajudar! Ainda não encontrei uma resposta confirmada para essa pergunta nos dados disponíveis da Alquimia 3zer0. Pode explicar um pouco mais ou perguntar sobre produtos, ingredientes, preços, localização, levantamento, delivery, pagamentos ou encomendas. Não vou inventar informações.';
+   return 'Quero ajudar! Ainda não encontrei uma resposta confirmada para essa pergunta nos dados disponíveis da Alquimia 3zero. Pode explicar um pouco mais ou perguntar sobre produtos, ingredientes, preços, localização, levantamento, delivery, pagamentos ou encomendas. Não vou inventar informações.';
  }
 
- function send(text){
+ async function send(text){
    const value=(text||'').trim();
    if(!value)return;
    addMessage(value,'user');
+
+   const question=normalize(value);
+   const asksCatalog=/produto|produtos|categoria|categorias|menu|catalogo|preco|precos|quanto custa|sumo|suco|bebida|orcamento|favoritos/.test(question);
+
+   if(asksCatalog && (!catalogIsFresh() || Date.now()-catalogLastUpdatedAt>30000)){
+     const refreshed=await loadCatalog();
+     if(!refreshed && !catalogIsFresh()){
+       addMessage('Neste momento não consigo confirmar os dados mais recentes do catálogo. Para evitar apresentar produtos, preços ou categorias desactualizados, tente novamente dentro de instantes.','bot');
+       return;
+     }
+   }
+
    addMessage(reply(value),'bot');
  }
 
  fab.addEventListener('click',()=>{
    panel.classList.toggle('open');
-   if(panel.classList.contains('open'))input.focus();
+   if(panel.classList.contains('open')){
+     input.focus();
+     loadCatalog();
+   }
  });
  close.addEventListener('click',()=>panel.classList.remove('open'));
  form.addEventListener('submit',e=>{
@@ -2248,6 +3164,18 @@ document.getElementById("finishCheckout").onclick=()=>{cartBeforeDirectBuy=null;
  });
 })();
 </script>
+
+
+<section id="feedbackSuccessCard" hidden aria-hidden="true">
+ <div class="feedbackSuccessPanel" role="dialog" aria-modal="true" aria-labelledby="feedbackSuccessTitle">
+  <div class="feedbackSuccessOrnament" aria-hidden="true">✦</div>
+  <p class="feedbackSuccessGreeting">Estimado Cliente,</p>
+  <h2 id="feedbackSuccessTitle">Obrigado pelo teu Feedback!</h2>
+  <p class="feedbackSuccessBody">Obrigado por partilhares a tua experiência com a Alquimia 3Zero. A tua opinião inspira-nos a crescer e a fazer sempre melhor.</p>
+  <p class="feedbackSuccessClosing">Esperamos receber-te novamente em breve!</p>
+  <button type="button" data-feedback-success-close>Voltar ao menu</button>
+ </div>
+</section>
 
 </body>
 </html>

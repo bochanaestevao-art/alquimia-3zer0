@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Administração | Alquimia 3zer0</title>
+<title>Administração | Alquimia 3zero</title>
 <style>
 :root{--green:#245b35;--lime:#a5c957;--bg:#f3f7ed;--ink:#243326;--muted:#718071;--line:#dfe8d8}
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ header:after{content:"";position:absolute;width:230px;height:230px;border:1px so
 @media(prefers-reduced-motion:reduce){.panel,.admin-view{animation:none!important}*,*:before,*:after{transition:none!important}}
 
 
-/* ALQUIMIA 3ZER0 — BUSINESS INTELLIGENCE */
+/* ALQUIMIA 3zero — BUSINESS INTELLIGENCE */
 #adminPremiumShell{width:100%;max-width:1240px;margin:0 auto}
 .admin-view .panel{border:1px solid #e3ebdf;background:#fff}
 .admin-kpi{background:linear-gradient(145deg,#fff 0%,#f1f7ed 100%);border:1px solid #dce8d5;box-shadow:0 5px 18px rgba(35,83,46,.055);transition:transform .25s ease,box-shadow .25s ease}
@@ -893,7 +893,7 @@ td{
 </head>
 <body>
 <header>
-  <h1>Alquimia 3zer0</h1>
+  <h1>Alquimia 3zero</h1>
   <p>Área reservada de gestão e operações</p>
 </header>
 <main>
@@ -978,6 +978,7 @@ td{
           <div class="catalog-checks">
             <label><input id="productPopular" type="checkbox"> Mais pedido</label>
             <label><input id="productAvailable" type="checkbox" checked> Disponível</label>
+            <label><input id="productPromotionEligible" type="checkbox"> Elegível para promoção diária (6%)</label>
           </div>
           <div class="actions">
             <button type="submit" id="productSaveButton">Guardar produto</button>
@@ -1340,6 +1341,7 @@ td{
     $("productEmoji").value="🍽️";
     $("productSort").value="0";
     $("productAvailable").checked=true;
+    $("productPromotionEligible").checked=false;
     $("productPreview").removeAttribute("src");
     $("productPreview").style.display="none";
     $("productImage").value="";
@@ -1380,6 +1382,7 @@ td{
           '<div class="catalog-product-info"><strong>'+escapeHTML(p.name)+'</strong>'+
           escapeHTML(p.category_slug)+' · '+escapeHTML(p.price)+' MT<br>'+
           (p.available?"Disponível":"Indisponível")+
+          '<br>'+(p.promotion_eligible===true?"Elegível para promoção diária":"Sem promoção diária")+
           '<div class="actions">'+
           '<button type="button" class="secondary" data-product-edit="'+escapeHTML(p.id)+'">Editar</button>'+
           '<button type="button" class="secondary" data-product-availability="'+escapeHTML(p.id)+'" data-available="'+(!p.available)+'">'+
@@ -1497,6 +1500,7 @@ td{
       $("productSort").value=product.sort_order||0;
       $("productPopular").checked=product.popular===true;
       $("productAvailable").checked=product.available===true;
+      $("productPromotionEligible").checked=product.promotion_eligible===true;
       $("productImageUrl").value=product.image_url||"";
       $("productPreview").src=product.image_url||"";
       $("productPreview").style.display=product.image_url?"block":"none";
@@ -1633,6 +1637,7 @@ td{
         tags:$("productTags").value.split(",").map(x=>x.trim()).filter(Boolean),
         popular:$("productPopular").checked,
         available:$("productAvailable").checked,
+        promotion_eligible:$("productPromotionEligible").checked,
         sort_order:Number($("productSort").value)
       };
 
@@ -1832,7 +1837,7 @@ td{
   let currentAdminRole="";
   let currentPermissions={};
   let adminShellReady=false;
-  const adminViews=["home","sales","staff","catalog","goals","reports","security"];
+  const adminViews=["home","sales","staff","catalog","goals","reports","security","promotion","feedback"];
 
 
   // PAGINAÇÃO UNIVERSAL E DETALHES INDIVIDUAIS
@@ -1908,7 +1913,7 @@ td{
       overlay.innerHTML=
         '<section class="admin-detail-card" role="dialog" aria-modal="true" aria-labelledby="adminDetailTitle">'+
           '<div class="admin-detail-header">'+
-            '<div><div class="admin-muted">ADMINISTRAÇÃO ALQUIMIA 3ZER0</div><h2 id="adminDetailTitle">Detalhes do registo</h2></div>'+
+            '<div><div class="admin-muted">ADMINISTRAÇÃO ALQUIMIA 3zero</div><h2 id="adminDetailTitle">Detalhes do registo</h2></div>'+
             '<button type="button" class="secondary admin-detail-close" data-admin-detail-close aria-label="Fechar">×</button>'+
           '</div>'+
           '<div id="adminDetailContent"></div>'+
@@ -2076,12 +2081,14 @@ td{
         <button type="button" data-view="goals">Metas</button>
         <button type="button" data-view="reports">Relatórios</button>
         <button type="button" data-view="security">Segurança</button>
+        <button type="button" data-view="promotion">Promoção diária</button>
+        <button type="button" data-view="feedback">Feedback</button>
       </nav>
 
       <section id="adminView-home" class="admin-view">
         <div class="panel">
           <div class="topline">
-            <div><h2>Dashboard Geral</h2><div class="meta">Resumo das operações da Alquimia 3zer0</div></div>
+            <div><h2>Dashboard Geral</h2><div class="meta">Resumo das operações da Alquimia 3zero</div></div>
             <button type="button" class="secondary" id="overviewRefresh">Actualizar</button>
           </div>
           <div class="admin-grid">
@@ -2170,6 +2177,101 @@ td{
           <div class="topline"><div><h2>Segurança e acessos</h2><div class="meta">Tentativas de autenticação e eventos administrativos</div></div><button type="button" class="secondary" id="securityRefresh">Actualizar</button></div>
           <div id="securityList" class="empty">A carregar eventos…</div>
         </div>
+      </section>
+
+      <section id="adminView-promotion" class="admin-view hidden">
+        <div class="panel">
+          <div class="topline">
+            <div><h2>Promoção diária</h2><div class="meta">Configuração da promoção automática · Horário de Moçambique</div></div>
+            <button type="button" class="secondary" id="engagementRefreshPromotion">Actualizar</button>
+          </div>
+          <form id="engagementPromotionForm" class="admin-card">
+            <h3>Configuração da promoção</h3>
+            <div class="admin-form-grid">
+              <div class="full">
+                <label><input type="checkbox" id="engPromotionEnabled"> Activar promoção</label>
+              </div>
+              <div>
+                <label for="engPromotionPercent">Desconto (%)</label>
+                <input id="engPromotionPercent" type="number" min="0.01" max="100" step="0.01" required>
+              </div>
+              <div>
+                <label for="engPromotionMessage">Mensagem promocional</label>
+                <input id="engPromotionMessage" maxlength="160" required>
+              </div>
+              <div>
+                <label for="engPromotionStart">Hora de início</label>
+                <input id="engPromotionStart" type="time" required>
+              </div>
+              <div>
+                <label for="engPromotionEnd">Hora de fim</label>
+                <input id="engPromotionEnd" type="time" required>
+              </div>
+              <div class="full">
+                <label>Dias da semana</label>
+                <div class="admin-checks" id="engPromotionDays">
+                  <label><input type="checkbox" value="1"> Segunda-feira</label>
+                  <label><input type="checkbox" value="2"> Terça-feira</label>
+                  <label><input type="checkbox" value="3"> Quarta-feira</label>
+                  <label><input type="checkbox" value="4"> Quinta-feira</label>
+                  <label><input type="checkbox" value="5"> Sexta-feira</label>
+                  <label><input type="checkbox" value="6"> Sábado</label>
+                  <label><input type="checkbox" value="0"> Domingo</label>
+                </div>
+              </div>
+              <div class="full">
+                <button type="submit" id="engPromotionSave">Guardar promoção</button>
+                <div id="engPromotionMessage" class="meta" aria-live="polite"></div>
+              </div>
+            </div>
+            <p class="admin-muted">Fuso horário: Africa/Maputo (UTC+02:00). O desconto é calculado e validado no servidor.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="adminView-feedback" class="admin-view hidden">
+        <div class="panel">
+          <div class="topline">
+            <div><h2>Feedback dos clientes</h2><div class="meta">Moderação e publicação exclusiva do Gestor</div></div>
+            <button type="button" class="secondary" id="engagementRefreshFeedback">Actualizar</button>
+          </div>
+          <div id="engFeedbackMessage" class="meta" aria-live="polite"></div>
+          <div id="engFeedbackList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="topline">
+            <div><h2>Fotografias de feedback</h2><div class="meta">Carregamento e gestão exclusiva do Gestor · JPEG, PNG ou WebP · Máximo 5 MB</div></div>
+          </div>
+          <form id="engagementPhotoForm" class="admin-card">
+            <div class="admin-form-grid">
+              <div class="full">
+                <label for="engPhotoFile">Seleccionar fotografia</label>
+                <input id="engPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required>
+              </div>
+              <div class="full">
+                <label for="engPhotoFeedback">Associar a feedback (opcional)</label>
+                <select id="engPhotoFeedback"><option value="">Sem associação</option></select>
+              </div>
+              <div class="full">
+                <label for="engPhotoAlt">Descrição da fotografia</label>
+                <input id="engPhotoAlt" maxlength="180" placeholder="Descrição da imagem">
+              </div>
+              <div>
+                <label for="engPhotoOrder">Ordem de apresentação</label>
+                <input id="engPhotoOrder" type="number" min="0" step="1" value="0">
+              </div>
+              <div>
+                <label><input id="engPhotoActive" type="checkbox" checked> Publicar fotografia</label>
+              </div>
+              <div class="full">
+                <button type="submit" id="engPhotoUpload">Carregar fotografia</button>
+                <div id="engPhotoMessage" class="meta" aria-live="polite"></div>
+              </div>
+            </div>
+          </form>
+          <div id="engFeedbackPhotos"></div>
+        </div>
       </section>`;
 
     if(firstPanel)firstPanel.insertAdjacentElement("afterend",shell);
@@ -2183,6 +2285,8 @@ td{
       if(nav)showAdminView(nav.dataset.view);
       const action=event.target.closest("[data-staff-action]");
       if(action)handleStaffAction(action.dataset.staffAction,action.dataset.userId,action);
+      const engagementAction=event.target.closest("[data-engagement-action]");
+      if(engagementAction)handleEngagementAction(engagementAction.dataset.engagementAction,engagementAction);
     });
     $("overviewRefresh").addEventListener("click",loadManagerOverview);
     $("staffRefresh").addEventListener("click",loadStaff);
@@ -2200,6 +2304,7 @@ td{
     $("goalStart").value=end;$("goalEnd").value=end;
     adminShellReady=true;
     installAdminListEnhancements();
+    initEngagementAdminShell();
   }
 
   function setHistoryVisibility(visible){
@@ -2224,6 +2329,8 @@ td{
     if(view==="goals")loadGoals();
     if(view==="security")loadSecurityEvents();
     if(view==="reports")loadReports();
+    if(view==="promotion")loadEngagementAdmin();
+    if(view==="feedback")loadEngagementAdmin();
   }
 
   function money(value){return (Number(value)||0).toLocaleString("pt-MZ",{maximumFractionDigits:2})+" MT";}
@@ -2468,6 +2575,280 @@ td{
     }catch(error){target.textContent=error.message;}
   }
 
+
+
+  // PROMOÇÃO E FEEDBACK — GESTÃO EXCLUSIVA DO GESTOR
+  let engagementAdminData={promotion:null,feedback:[],photos:[]};
+  let engagementAdminLoaded=false;
+
+  function engagementAdminMessage(id,text,isError){
+    const el=$(id);
+    if(!el)return;
+    el.textContent=text;
+    el.className=isError?"message error":"meta";
+  }
+
+  async function engagementAdminPost(payload){
+    return api("/api/engagement-admin",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+  }
+
+  function initEngagementAdminShell(){
+    if(currentAdminRole!=="manager")return;
+
+    const style=document.createElement("style");
+    style.id="engagementAdminStyles";
+    style.textContent=".engagement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}.engagement-item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}.engagement-item img{width:100%;max-height:230px;object-fit:cover;border-radius:10px}.engagement-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.engagement-actions button{width:auto;margin:0}.engagement-photo{min-width:0}.engagement-photo img{display:block}.engagement-status{font-size:12px;font-weight:700;color:#356a42}.engagement-muted{color:#66736a;font-size:13px}";
+    if(!$("engagementAdminStyles"))document.head.appendChild(style);
+
+    $("engagementRefreshPromotion")?.addEventListener("click",loadEngagementAdmin);
+    $("engagementRefreshFeedback")?.addEventListener("click",loadEngagementAdmin);
+
+    $("engagementPromotionForm")?.addEventListener("submit",saveEngagementPromotion);
+    $("engagementPhotoForm")?.addEventListener("submit",uploadEngagementPhoto);
+  }
+
+  async function loadEngagementAdmin(){
+    if(currentAdminRole!=="manager")return;
+
+    engagementAdminMessage("engFeedbackMessage","A carregar dados...",false);
+
+    try{
+      const data=await api("/api/engagement-admin");
+      engagementAdminData={
+        promotion:data.promotion||null,
+        feedback:Array.isArray(data.feedback)?data.feedback:[],
+        photos:Array.isArray(data.photos)?data.photos:[]
+      };
+
+      renderEngagementPromotion();
+      renderEngagementFeedback();
+      renderEngagementPhotos();
+      renderEngagementPhotoFeedbackOptions();
+
+      engagementAdminLoaded=true;
+      engagementAdminMessage("engFeedbackMessage","Dados actualizados.",false);
+    }catch(error){
+      engagementAdminMessage("engFeedbackMessage",error.message,true);
+      engagementAdminMessage("engPromotionMessage",error.message,true);
+    }
+  }
+
+  function renderEngagementPromotion(){
+    const p=engagementAdminData.promotion||{};
+    $("engPromotionEnabled").checked=p.enabled===true;
+    $("engPromotionPercent").value=p.discount_percent??6;
+    $("engPromotionStart").value=String(p.start_time||"07:30").slice(0,5);
+    $("engPromotionEnd").value=String(p.end_time||"10:00").slice(0,5);
+    $("engPromotionMessage").value=p.message||"Promoção diária Alquimia 3Zero";
+
+    const days=Array.isArray(p.days_of_week)?p.days_of_week.map(Number):[0,1,2,3,4,5,6];
+    $("engPromotionDays").querySelectorAll("input").forEach(input=>{
+      input.checked=days.includes(Number(input.value));
+    });
+  }
+
+  async function saveEngagementPromotion(event){
+    event.preventDefault();
+    if(currentAdminRole!=="manager")return;
+
+    const days=Array.from($("engPromotionDays").querySelectorAll("input:checked"))
+      .map(input=>Number(input.value));
+
+    const payload={
+      action:"save_promotion",
+      enabled:$("engPromotionEnabled").checked,
+      discount_percent:Number($("engPromotionPercent").value),
+      start_time:$("engPromotionStart").value,
+      end_time:$("engPromotionEnd").value,
+      days_of_week:days,
+      message:$("engPromotionMessage").value.trim()
+    };
+
+    const button=$("engPromotionSave");
+    button.disabled=true;
+    engagementAdminMessage("engPromotionMessage","A guardar configuração...",false);
+
+    try{
+      const result=await engagementAdminPost(payload);
+      engagementAdminData.promotion=result.promotion||payload;
+      engagementAdminMessage("engPromotionMessage","Promoção guardada com sucesso.",false);
+    }catch(error){
+      engagementAdminMessage("engPromotionMessage",error.message,true);
+    }finally{
+      button.disabled=false;
+    }
+  }
+
+  function renderEngagementFeedback(){
+    const target=$("engFeedbackList");
+    const rows=engagementAdminData.feedback;
+
+    if(!rows.length){
+      target.innerHTML='<div class="admin-empty">Ainda não existem feedbacks registados.</div>';
+      return;
+    }
+
+    target.innerHTML=rows.map(item=>{
+      const id=escapeHTML(item.id);
+      const status=String(item.status||"pending");
+      const published=item.published===true;
+      const customer=escapeHTML(item.customer_name||item.name||"Cliente");
+      const content=escapeHTML(item.message||"");
+      const statusLabel=status==="approved"?"Aprovado":status==="rejected"?"Rejeitado":"Pendente";
+
+      return '<article class="engagement-item">'+
+        '<div class="staff-head"><strong>'+customer+'</strong><span class="engagement-status">'+statusLabel+(published?" · Publicado":" · Não publicado")+'</span></div>'+
+        '<p>'+content+'</p>'+
+        '<div class="engagement-muted">'+localDate(item.created_at)+'</div>'+
+        '<div class="engagement-actions">'+
+          '<button type="button" data-engagement-action="approve" data-id="'+id+'">Aprovar</button>'+
+          '<button type="button" class="secondary" data-engagement-action="publish" data-id="'+id+'">Publicar</button>'+
+          '<button type="button" class="secondary" data-engagement-action="unpublish" data-id="'+id+'">Retirar publicação</button>'+
+          '<button type="button" class="secondary" data-engagement-action="reject" data-id="'+id+'">Rejeitar</button>'+
+          '<button type="button" class="danger" data-engagement-action="delete-feedback" data-id="'+id+'">Excluir</button>'+
+        '</div></article>';
+    }).join("");
+  }
+
+  function renderEngagementPhotoFeedbackOptions(){
+    const select=$("engPhotoFeedback");
+    if(!select)return;
+
+    const previous=select.value;
+    select.innerHTML='<option value="">Sem associação</option>'+
+      engagementAdminData.feedback.map(item=>
+        '<option value="'+escapeHTML(item.id)+'">'+
+        escapeHTML(item.customer_name||item.name||"Cliente")+" — "+
+        escapeHTML(String(item.message||"").slice(0,65))+
+        '</option>'
+      ).join("");
+
+    if(engagementAdminData.feedback.some(item=>item.id===previous))select.value=previous;
+  }
+
+  function renderEngagementPhotos(){
+    const target=$("engFeedbackPhotos");
+    const rows=engagementAdminData.photos;
+
+    if(!rows.length){
+      target.innerHTML='<div class="admin-empty">Ainda não existem fotografias carregadas.</div>';
+      return;
+    }
+
+    target.innerHTML='<div class="engagement-grid">'+rows.map(photo=>{
+      const id=escapeHTML(photo.id);
+      const active=photo.active===true;
+      const associated=photo.feedback_id?
+        (engagementAdminData.feedback.find(f=>f.id===photo.feedback_id)?.customer_name||"Feedback associado"):
+        "Sem associação";
+
+      return '<article class="engagement-item engagement-photo">'+
+        (photo.url?'<img src="'+escapeHTML(photo.url)+'" alt="'+escapeHTML(photo.alt_text||"Fotografia de feedback")+'" loading="lazy">':'')+
+        '<p><strong>'+escapeHTML(photo.alt_text||"Fotografia")+'</strong></p>'+
+        '<div class="engagement-muted">'+escapeHTML(associated)+'</div>'+
+        '<div class="engagement-status">'+(active?"Activa":"Inactiva")+'</div>'+
+        '<div class="engagement-actions">'+
+          '<button type="button" class="secondary" data-engagement-action="toggle-photo" data-id="'+id+'" data-active="'+(!active)+'">'+(active?"Desactivar":"Activar")+'</button>'+
+          '<button type="button" class="danger" data-engagement-action="delete-photo" data-id="'+id+'">Excluir fotografia</button>'+
+        '</div></article>';
+    }).join("")+'</div>';
+  }
+
+  async function handleEngagementAction(action,button){
+    if(currentAdminRole!=="manager")return;
+
+    const id=button.dataset.id;
+    if(!id)return;
+
+    try{
+      if(action==="delete-feedback"){
+        if(!confirm("Excluir este feedback e as fotografias associadas?"))return;
+        await engagementAdminPost({action:"delete_feedback",id});
+      }else if(action==="delete-photo"){
+        if(!confirm("Excluir definitivamente esta fotografia?"))return;
+        await engagementAdminPost({action:"delete_photo",id});
+      }else if(action==="toggle-photo"){
+        await engagementAdminPost({
+          action:"toggle_photo",
+          id,
+          active:button.dataset.active==="true"
+        });
+      }else if(["approve","publish","unpublish","reject"].includes(action)){
+        const status=action==="reject"?"rejected":"approved";
+        const published=action==="publish";
+        await engagementAdminPost({
+          action:"moderate_feedback",
+          id,
+          status,
+          published
+        });
+      }
+
+      engagementAdminMessage("engFeedbackMessage","Operação concluída.",false);
+      await loadEngagementAdmin();
+    }catch(error){
+      engagementAdminMessage("engFeedbackMessage",error.message,true);
+    }
+  }
+
+  async function uploadEngagementPhoto(event){
+    event.preventDefault();
+    if(currentAdminRole!=="manager")return;
+
+    const file=$("engPhotoFile").files[0];
+    if(!file){
+      engagementAdminMessage("engPhotoMessage","Selecciona uma fotografia.",true);
+      return;
+    }
+
+    const allowed=["image/jpeg","image/png","image/webp"];
+    if(!allowed.includes(file.type)){
+      engagementAdminMessage("engPhotoMessage","Formato inválido. Usa JPEG, PNG ou WebP.",true);
+      return;
+    }
+
+    if(file.size>5*1024*1024){
+      engagementAdminMessage("engPhotoMessage","A fotografia não pode ultrapassar 5 MB.",true);
+      return;
+    }
+
+    const button=$("engPhotoUpload");
+    button.disabled=true;
+    engagementAdminMessage("engPhotoMessage","A preparar fotografia...",false);
+
+    try{
+      const base64=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");
+        reader.onerror=()=>reject(new Error("Não foi possível ler a fotografia."));
+        reader.readAsDataURL(file);
+      });
+
+      await engagementAdminPost({
+        action:"upload_photo",
+        content_type:file.type,
+        file_base64:base64,
+        feedback_id:$("engPhotoFeedback").value||null,
+        alt_text:$("engPhotoAlt").value.trim()||file.name,
+        sort_order:Number($("engPhotoOrder").value)||0,
+        active:$("engPhotoActive").checked
+      });
+
+      $("engagementPhotoForm").reset();
+      $("engPhotoOrder").value="0";
+      $("engPhotoActive").checked=true;
+      engagementAdminMessage("engPhotoMessage","Fotografia carregada com sucesso.",false);
+      await loadEngagementAdmin();
+    }catch(error){
+      engagementAdminMessage("engPhotoMessage",error.message,true);
+    }finally{
+      button.disabled=false;
+    }
+  }
 
   if(token) openDashboard();
 })();
