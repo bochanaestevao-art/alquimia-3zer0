@@ -118,6 +118,16 @@ footer{background:#123c20;color:#e8f0dc;padding:38px 24px}.footinner{max-width:1
 .feedbackPhotoCard.photo-left{z-index:2;transform:translate(-105%,-47%) rotate(-10deg) scale(.83);opacity:.78;filter:saturate(.8)}
 .feedbackPhotoCard.photo-right{z-index:1;transform:translate(5%,-48%) rotate(10deg) scale(.78);opacity:.7;filter:saturate(.75)}
 .feedbackPhotoCard.photo-hidden{z-index:0;transform:translate(-50%,-45%) rotate(0) scale(.55);opacity:0}
+.feedbackPhotoStage.feedbackGallerySwap{
+ animation:feedbackGallerySlide .7s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes feedbackGallerySlide{
+ from{opacity:.25;transform:translateX(22px) scale(.985)}
+ to{opacity:1;transform:translateX(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .feedbackPhotoStage.feedbackGallerySwap{animation:none!important}
+}
 .feedbackPhotoControls{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:12px}
 .feedbackPhotoCounter{min-width:65px;color:#647563;font-size:11px;text-align:center}
 .feedbackPhotoCaption{text-align:center;margin-top:10px;color:#a1844b;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
@@ -2430,6 +2440,9 @@ function renderPublicFeedback(){
    if(!url)return "";
    return '<img class="feedbackPhotoCard '+position.cls+'" src="'+escapeHTML(url)+'" alt="'+escapeHTML(photo.alt||"Momento Alquimia")+'" loading="lazy">';
   }).join("");
+  photos.classList.remove("feedbackGallerySwap");
+  void photos.offsetWidth;
+  photos.classList.add("feedbackGallerySwap");
   photos.hidden=false;
   photosEmpty.hidden=true;
   photoControls.hidden=count<2;
