@@ -2018,7 +2018,7 @@ html.promo-active footer{background:#5d461b}
    </div>
    <div class="feedbackGallery">
     <div class="feedbackPhotoStage" id="feedbackPhotoStage" aria-live="polite"></div>
-    <div class="feedbackEmpty" id="feedbackPhotosEmpty" hidden>Em breve, novos momentos da Alquimia.</div>
+    <div class="feedbackEmpty" id="feedbackPhotosEmpty" hidden></div>
     <div class="feedbackPhotoControls" id="feedbackPhotoControls">
      <button type="button" id="feedbackPhotoPrev" aria-label="Fotografia anterior">‹</button>
      <span class="feedbackPhotoCounter" id="feedbackPhotoCounter">0 / 0</span>
@@ -2386,6 +2386,8 @@ function renderPublicFeedback(){
  const photosEmpty=document.getElementById("feedbackPhotosEmpty");
  const controls=document.getElementById("feedbackCarouselControls");
  const photoControls=document.getElementById("feedbackPhotoControls");
+ const messagesSection=document.querySelector('[aria-labelledby="feedbackMessagesTitle"]');
+ const gallerySection=document.querySelector('[aria-labelledby="feedbackGalleryTitle"]');
  if(!ticker||!photos)return;
 
  const feedback=Array.isArray(state.feedback)?state.feedback:[];
@@ -2397,13 +2399,21 @@ function renderPublicFeedback(){
   const item=feedback[state.tickerIndex];
   document.getElementById("feedbackText").textContent=String(item.message||"");
   document.getElementById("feedbackAuthor").textContent="— "+String(item.customer_name||"Cliente Alquimia");
-  ticker.hidden=false;empty.hidden=true;controls.hidden=feedback.length<2;
+  ticker.hidden=false;
+  ticker.classList.add("visible");
+  empty.hidden=true;
+  controls.hidden=feedback.length<2;
+  if(messagesSection)messagesSection.hidden=false;
   const dots=document.getElementById("feedbackDots");
   dots.innerHTML=feedback.map((item,index)=>
    '<button type="button" class="feedbackDot '+(index===state.tickerIndex?'active':'')+'" data-feedback-index="'+index+'" aria-label="Ver mensagem '+(index+1)+'"></button>'
   ).join("");
  }else{
-  ticker.hidden=true;empty.hidden=false;controls.hidden=true;
+  ticker.hidden=true;
+  ticker.classList.remove("visible");
+  empty.hidden=true;
+  controls.hidden=true;
+  if(messagesSection)messagesSection.hidden=true;
  }
 
  if(gallery.length){
@@ -2420,10 +2430,17 @@ function renderPublicFeedback(){
    if(!url)return "";
    return '<img class="feedbackPhotoCard '+position.cls+'" src="'+escapeHTML(url)+'" alt="'+escapeHTML(photo.alt||"Momento Alquimia")+'" loading="lazy">';
   }).join("");
-  photos.hidden=false;photosEmpty.hidden=true;photoControls.hidden=count<2;
+  photos.hidden=false;
+  photosEmpty.hidden=true;
+  photoControls.hidden=count<2;
+  if(gallerySection)gallerySection.hidden=false;
   document.getElementById("feedbackPhotoCounter").textContent=(state.photoIndex+1)+" / "+count;
  }else{
-  photos.innerHTML="";photos.hidden=true;photosEmpty.hidden=false;photoControls.hidden=true;
+  photos.innerHTML="";
+  photos.hidden=true;
+  photosEmpty.hidden=true;
+  photoControls.hidden=true;
+  if(gallerySection)gallerySection.hidden=true;
  }
 
  if(!state.tickerTimer&&feedback.length>1){
