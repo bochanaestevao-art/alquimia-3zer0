@@ -16,10 +16,43 @@ const IMAGE_TYPES = {
   "image/webp": "webp"
 };
 
+function validImageSignature(buffer, contentType) {
+  if (contentType === "image/jpeg") {
+    return buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff;
+  }
+
+  if (contentType === "image/png") {
+    return buffer.length >= 8 &&
+      buffer.subarray(0, 8).equals(
+        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+      );
+  }
+
+  if (contentType === "image/webp") {
+    return buffer.length >= 12 &&
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WEBP";
+  }
+
+  return false;
+}
+
 async function storageDelete(path) {
+  const safePath = String(path || "");
+
+  if (!safePath.startsWith("feedback/") ||
+      safePath.includes("..") ||
+      safePath.includes("\\\\") ||
+      safePath.length > 500) {
+    throw new Error("Caminho da fotografia inválido.");
+  }
+
   const response = await fetch(
     BASE + "/storage/v1/object/feedback-photos/" +
-    String(path).split("/").map(encodeURIComponent).join("/"),
+    safePath.split("/").map(encodeURIComponent).join("/"),
     {
       method: "DELETE",
       headers: {
@@ -165,9 +198,13 @@ module.exports = async function handler(req, res) {
         }
       );
 
+      if (!Array.isArray(updated) || !updated.length) {
+        return reply(res, 404, { error: "Feedback não encontrado." });
+      }
+
       return reply(res, 200, {
         success: true,
-        feedback: Array.isArray(updated) ? updated[0] : null
+        feedback: updated[0]
       });
     }
 
@@ -176,6 +213,14 @@ module.exports = async function handler(req, res) {
 
       if (!/^[0-9a-f-]{36}$/i.test(id)) {
         return reply(res, 400, { error: "Identificador inválido." });
+      }
+
+      const feedbackRows = await db(
+        "customer_feedback?select=id&id=eq." + encodeURIComponent(id)
+      );
+
+      if (!Array.isArray(feedbackRows) || !feedbackRows.length) {
+        return reply(res, 404, { error: "Feedback não encontrado." });
       }
 
       const photos = await db(
@@ -224,15 +269,26 @@ module.exports = async function handler(req, res) {
         return reply(res, 400, { error: "Formato inválido. Usa JPEG, PNG ou WebP." });
       }
 
-      if (base64.length > 7 * 1024 * 1024 ||
-          !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+      if (!base64 ||
+          base64.length > 7 * 1024 * 1024 ||
+          base64.length % 4 !== 0 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
         return reply(res, 400, { error: "Ficheiro inválido ou demasiado grande." });
       }
 
       const buffer = Buffer.from(base64, "base64");
 
-      if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
-        return reply(res, 400, { error: "A fotografia deve ter no máximo 5 MB." });
+      if (!buffer.length ||
+          buffer.length > 5 * 1024 * 1024 ||
+          buffer.toString("base64") !== base64 ||
+          !validImageSignature(buffer, contentType)) {
+        return reply(res, 400, {
+          error: "A fotografia não corresponde ao formato declarado ou excede 5 MB."
+        });
+      }
+
+      if (!Number.isSafeInteger(sortOrder) || sortOrder < 0 || sortOrder > 100000) {
+        return reply(res, 400, { error: "Ordem da fotografia inválida." });
       }
 
       if (feedbackId && !/^[0-9a-f-]{36}$/i.test(feedbackId)) {
@@ -302,12 +358,17 @@ module.exports = async function handler(req, res) {
 
       const photo = Array.isArray(rows) ? rows[0] : null;
 
-      if (photo) {
-        await storageDelete(photo.storage_path);
-        await db("feedback_photos?id=eq." + encodeURIComponent(id), {
-          method: "DELETE"
-        });
+      if (!photo) {
+        return reply(res, 404, { error: "Fotografia não encontrada." });
       }
+
+      if (photo.storage_path) {
+        await storageDelete(photo.storage_path);
+      }
+
+      await db("feedback_photos?id=eq." + encodeURIComponent(id), {
+        method: "DELETE"
+      });
 
       return reply(res, 200, { success: true });
     }
@@ -319,16 +380,26 @@ module.exports = async function handler(req, res) {
         return reply(res, 400, { error: "Identificador inválido." });
       }
 
-      await db("feedback_photos?id=eq." + encodeURIComponent(id), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          active: body.active === true,
-          updated_at: new Date().toISOString()
-        })
-      });
+      const updated = await db(
+        "feedback_photos?id=eq." + encodeURIComponent(id),
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            active: body.active === true,
+            updated_at: new Date().toISOString()
+          })
+        }
+      );
 
-      return reply(res, 200, { success: true });
+      if (!Array.isArray(updated) || !updated.length) {
+        return reply(res, 404, { error: "Fotografia não encontrada." });
+      }
+
+      return reply(res, 200, { success: true, photo: updated[0] });
     }
 
     return reply(res, 400, { error: "Operação desconhecida." });
