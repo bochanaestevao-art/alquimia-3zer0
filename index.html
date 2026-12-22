@@ -1838,6 +1838,34 @@ html.promo-active footer{background:#5d461b}
  #feedbackSuccessCard,#feedbackSuccessCard *{animation:none!important;transition:none!important}
 }
 </style>
+
+<style id="uploaded-image-integrity">
+.productpic,
+.detailimg,
+.catIcon {
+  background: transparent !important;
+}
+
+.productpic img,
+.detailimg img,
+.catIcon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  mix-blend-mode: normal !important;
+  filter: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  border-radius: 0 !important;
+}
+
+.product:hover .productpic img {
+  transform: none !important;
+}
+</style>
+
 </head>
 <body class="lock">
 <div class="topline"></div>
@@ -1979,7 +2007,7 @@ html.promo-active footer{background:#5d461b}
   <header class="feedbackHero">
    <h2 id="feedbackMainTitle">Feedback Alquimia</h2>
    <p>A tua experiência inspira-nos. Partilha a tua opinião e descobre as palavras e os momentos da nossa comunidade.</p>
-   <span class="feedbackCloseHint">Sabor que faz bem. Experiências que ficam.</span>
+   <span class="feedbackCloseHint">Intenção que nutre. Sabor que cura.</span>
   </header>
 
   <section class="feedbackBlock" aria-labelledby="feedbackFormTitle">
