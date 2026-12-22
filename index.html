@@ -2836,9 +2836,30 @@ loadCatalog();
 loadPublicEngagement();
 setInterval(loadCatalog,30000);
 setInterval(loadPublicEngagement,45000);
-// Welcome screen: automatic transition after 3.6 seconds, or user can skip.
-function enterSite(){document.getElementById("intro").classList.add("done");document.body.classList.remove("lock");}
-document.getElementById("skipIntro").onclick=enterSite;setTimeout(enterSite,3600);
+// Welcome screen: entrada imediata por clique ou transição automática.
+function enterSite(){
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+
+  intro.classList.add("done");
+  intro.setAttribute("aria-hidden", "true");
+  intro.style.opacity = "0";
+  intro.style.visibility = "hidden";
+  intro.style.pointerEvents = "none";
+
+  document.body.classList.remove("lock");
+}
+
+document.addEventListener("click", function(e){
+  const button = e.target.closest("#skipIntro");
+  if (!button) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  enterSite();
+}, true);
+
+setTimeout(enterSite, 3600);
 // Reveal-on-scroll
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");observer.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
